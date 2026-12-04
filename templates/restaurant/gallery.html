@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <span class="eyebrow">Photography</span>
+    <h1>Gallery</h1>
+    <p class="lead">
+      Quiet details from our dining room, kitchen, cafe counter, and evening cocktail lounge. Select any photograph to view full size.
+    </p>
+  </div>
+</section>
+
+<section class="section" data-gallery-page>
+  <div class="container">
+    {% if images %}
+      {% if categories %}
+        <div class="filter-bar">
+          <div class="filter-tabs" role="tablist" aria-label="Gallery Categories">
+            <button type="button" class="filter-btn is-active" data-gallery-filter="all">All Photographs</button>
+            {% for cat in categories %}
+              <button type="button" class="filter-btn" data-gallery-filter="{{ cat.slug }}">{{ cat.name }}</button>
+            {% endfor %}
+          </div>
+          <a href="{% url 'restaurant:videos' %}" class="text-link">Watch Videos &rarr;</a>
+        </div>
+      {% endif %}
+
+      <div class="gallery-grid">
+        {% for photo in images %}
+          <figure class="gallery-item" data-gallery-card data-gallery-cat="{{ photo.category.slug }}">
+            <button
+              type="button"
+              class="gallery-item__btn"
+              data-lightbox-trigger
+              data-src="{{ photo.image.url }}"
+              data-alt="{{ photo.alt_text }}"
+              data-title="{{ photo.title }}"
+              data-caption="{{ photo.caption }}"
+              aria-label="View photograph: {{ photo.title }}"
+            >
+              <div class="gallery-item__media">
+                <img src="{{ photo.image.url }}" alt="{{ photo.alt_text }}" loading="lazy" decoding="async">
+              </div>
+              <figcaption class="gallery-item__caption">
+                <span class="gallery-item__cat">{{ photo.category.name }}</span>
+                <span class="gallery-item__title">{{ photo.title }}</span>
+              </figcaption>
+            </button>
+          </figure>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="editorial-notice">
+        <h3>Gallery Updating</h3>
+        <p>New photographs from {{ site_info.short_name }} will appear here as soon as they are published in our gallery.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

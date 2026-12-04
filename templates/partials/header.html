@@ -1,0 +1,79 @@
+{% with url_name=request.resolver_match.url_name %}
+<header class="site-header" data-site-header>
+  <div class="container header-inner">
+    <a href="{% url 'restaurant:home' %}" class="brand" aria-label="{{ site_info.name }} — Home">
+      {% if site_info.logo %}
+        <img src="{{ site_info.logo.url }}" alt="{{ site_info.name }}" class="brand__logo" width="140" height="38">
+      {% else %}
+        <span class="brand__wordmark">
+          <span class="brand__name">{{ site_info.short_name|default:"Golden Bite" }}</span>
+          <span class="brand__sub">{{ site_info.tagline|default:"Family Restaurant · Cafe & Cocktails" }}</span>
+        </span>
+      {% endif %}
+    </a>
+
+    <nav class="nav-desktop" aria-label="Primary Navigation">
+      <ul class="nav-list">
+        <li><a href="{% url 'restaurant:home' %}" class="nav-link" {% if url_name == 'home' %}aria-current="page"{% endif %}>Home</a></li>
+        <li><a href="{% url 'restaurant:about' %}" class="nav-link" {% if url_name == 'about' %}aria-current="page"{% endif %}>About</a></li>
+        <li><a href="{% url 'restaurant:menu' %}" class="nav-link" {% if url_name == 'menu' %}aria-current="page"{% endif %}>Menu</a></li>
+        <li><a href="{% url 'restaurant:gallery' %}" class="nav-link" {% if url_name == 'gallery' %}aria-current="page"{% endif %}>Gallery</a></li>
+        <li><a href="{% url 'restaurant:videos' %}" class="nav-link" {% if url_name == 'videos' %}aria-current="page"{% endif %}>Videos</a></li>
+        <li><a href="{% url 'restaurant:billing' %}" class="nav-link" {% if url_name == 'billing' %}aria-current="page"{% endif %}>Billing</a></li>
+        <li><a href="{% url 'restaurant:contact' %}" class="nav-link" {% if url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a></li>
+      </ul>
+      <div class="header-actions">
+        <a href="{% if url_name == 'home' or url_name == 'menu' %}#cart-section{% else %}{% url 'restaurant:menu' %}#cart-section{% endif %}" class="header-cart-btn" data-header-cart-link aria-label="View order cart">
+          <span>Cart</span>
+          <span class="header-cart-badge" data-header-cart-count>0</span>
+        </a>
+        <a href="{% url 'restaurant:reservation' %}" class="btn btn--sm">Reserve</a>
+      </div>
+    </nav>
+
+    <div class="header-mobile-controls">
+      <a href="{% if url_name == 'home' or url_name == 'menu' %}#cart-section{% else %}{% url 'restaurant:menu' %}#cart-section{% endif %}" class="header-cart-btn header-cart-btn--mobile" data-header-cart-link aria-label="View order cart">
+        <span>Cart</span>
+        <span class="header-cart-badge" data-header-cart-count>0</span>
+      </a>
+      <button
+        type="button"
+        class="nav-toggle"
+        aria-label="Toggle navigation menu"
+        aria-expanded="false"
+        aria-controls="mobile-nav-drawer"
+        data-nav-toggle
+      >
+        <span class="nav-toggle__bars" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<div id="mobile-nav-drawer" class="mobile-drawer" aria-hidden="true" data-mobile-drawer>
+  <nav aria-label="Mobile Navigation">
+    <ul class="mobile-nav-list">
+      <li><a href="{% url 'restaurant:home' %}">Home</a></li>
+      <li><a href="{% url 'restaurant:about' %}">About Us</a></li>
+      <li><a href="{% url 'restaurant:menu' %}">Food Menu</a></li>
+      <li><a href="{% url 'restaurant:gallery' %}">Gallery</a></li>
+      <li><a href="{% url 'restaurant:videos' %}">Video Gallery</a></li>
+      <li><a href="{% url 'restaurant:billing' %}">Billing &amp; PAN</a></li>
+      <li><a href="{% url 'restaurant:reservation' %}">Reservation</a></li>
+      <li><a href="{% url 'restaurant:contact' %}">Contact Us</a></li>
+    </ul>
+    <a href="{% url 'restaurant:reservation' %}" class="btn">Reserve a Table</a>
+
+    <div class="mobile-drawer__meta">
+      <p>{{ site_info.full_address }}</p>
+      {% if site_info.phone %}
+        <p><a href="{{ site_info.clean_phone_href }}">{{ site_info.phone }}</a></p>
+      {% endif %}
+    </div>
+  </nav>
+</div>
+{% endwith %}

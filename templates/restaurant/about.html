@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero {% if about.hero_image %}page-hero--media{% endif %}">
+  {% if about.hero_image %}
+    <div class="hero__media">
+      <img src="{{ about.hero_image.url }}" alt="{{ about.hero_image_alt }}" fetchpriority="high" decoding="async">
+    </div>
+    <div class="hero__scrim" aria-hidden="true"></div>
+  {% endif %}
+  <div class="container page-hero__inner">
+    <span class="eyebrow {% if about.hero_image %}eyebrow--light{% endif %}">{{ site_info.short_location }}</span>
+    <h1>{{ about.page_title }}</h1>
+    <p class="lead">{{ about.subtitle }}</p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">{{ about.story_eyebrow }}</span>
+      <h2>{{ about.story_heading }}</h2>
+      <hr class="rule">
+      {% for paragraph in story_paragraphs %}
+        <p>{{ paragraph }}</p>
+      {% endfor %}
+    </div>
+    {% if about.story_image %}
+      <div class="split__media">
+        <div class="media-frame media-frame--portrait">
+          <img src="{{ about.story_image.url }}" alt="{{ about.story_image_alt }}" loading="lazy" decoding="async">
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<section class="section section--paper" aria-labelledby="pillars-heading">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">{{ about.philosophy_eyebrow }}</span>
+      <h2 id="pillars-heading">{{ about.philosophy_heading }}</h2>
+    </div>
+    <div class="pillars-grid">
+      <article class="pillar-card">
+        <span class="pillar-card__num">01</span>
+        <h3>{{ about.pillar_one_title }}</h3>
+        <p>{{ about.pillar_one_text }}</p>
+      </article>
+      <article class="pillar-card">
+        <span class="pillar-card__num">02</span>
+        <h3>{{ about.pillar_two_title }}</h3>
+        <p>{{ about.pillar_two_text }}</p>
+      </article>
+      <article class="pillar-card">
+        <span class="pillar-card__num">03</span>
+        <h3>{{ about.pillar_three_title }}</h3>
+        <p>{{ about.pillar_three_text }}</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section--stone">
+  <div class="container split split--reverse">
+    <div>
+      <span class="eyebrow">{{ about.space_eyebrow }}</span>
+      <h2>{{ about.space_heading }}</h2>
+      <hr class="rule">
+      <p>{{ about.space_body }}</p>
+      <div class="btn-group" style="margin-top: 2rem;">
+        <a href="{% url 'restaurant:reservation' %}" class="btn">Reserve a Table</a>
+        <a href="{% url 'restaurant:gallery' %}" class="btn btn--outline">View Gallery</a>
+      </div>
+    </div>
+    {% if about.space_image %}
+      <div class="split__media">
+        <div class="media-frame media-frame--landscape">
+          <img src="{{ about.space_image.url }}" alt="{{ about.space_image_alt }}" loading="lazy" decoding="async">
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,117 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+
+{% block coltype %}colM{% endblock %}
+{% block bodyclass %}{{ block.super }} dashboard gb-easy-dashboard{% endblock %}
+{% block nav-breadcrumbs %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block content %}
+<div id="content-main" class="gb-dash">
+
+  <!-- Friendly Welcome Header -->
+  <section class="gb-dash-hero">
+    <div>
+      <span class="gb-dash-eyebrow">Golden Bite Control Center</span>
+      <h1>Hello, {{ user.get_short_name|default:user.username }}. What would you like to manage today?</h1>
+      <p>Pick any box below. Make your change and click <strong>Save</strong> &mdash; your live website updates immediately.</p>
+    </div>
+    <div class="gb-dash-hero__actions">
+      <a href="/" target="_blank" rel="noopener" class="gb-btn gb-btn--primary">View Live Website &nearr;</a>
+      <a href="/billing/" target="_blank" rel="noopener" class="gb-btn gb-btn--outline">Open PDF Billing &nearr;</a>
+    </div>
+  </section>
+
+  <!-- Live Today's Numbers (Big & Easy to Read) -->
+  {% if gb_stats %}
+  <section class="gb-stat-grid" aria-label="Live restaurant numbers">
+    <a href="{% url 'admin:restaurant_foodorder_changelist' %}?status__exact=pending" class="gb-stat-card {% if gb_stats.pending_orders %}gb-stat-card--alert{% endif %}">
+      <span class="gb-stat-card__num">{{ gb_stats.pending_orders }}</span>
+      <span class="gb-stat-card__label">New Food Orders Waiting</span>
+    </a>
+    <a href="{% url 'admin:restaurant_reservation_changelist' %}?status__exact=pending" class="gb-stat-card {% if gb_stats.pending_reservations %}gb-stat-card--alert{% endif %}">
+      <span class="gb-stat-card__num">{{ gb_stats.pending_reservations }}</span>
+      <span class="gb-stat-card__label">Table Bookings to Confirm</span>
+    </a>
+    <a href="{% url 'admin:restaurant_contactenquiry_changelist' %}?status__exact=new" class="gb-stat-card">
+      <span class="gb-stat-card__num">{{ gb_stats.new_enquiries }}</span>
+      <span class="gb-stat-card__label">Unread Guest Messages</span>
+    </a>
+    <a href="{% url 'admin:restaurant_menuitem_changelist' %}" class="gb-stat-card">
+      <span class="gb-stat-card__num">{{ gb_stats.live_dishes }} / {{ gb_stats.total_dishes }}</span>
+      <span class="gb-stat-card__label">Dishes Available on Menu</span>
+    </a>
+  </section>
+  {% endif %}
+
+  <!-- 4 Big Kid-Simple Visual Action Cards -->
+  <section class="gb-action-grid" aria-label="Main restaurant tasks">
+
+    <article class="gb-card">
+      <div class="gb-card__step">1 &middot; Food &amp; Drinks</div>
+      <h2>Menu, Prices &amp; Photos</h2>
+      <p>Add new dishes, upload food photos, update Nepali Rupee (रु.) prices, change ratings, or mark items sold out.</p>
+      <div class="gb-card__btns">
+        <a href="{% url 'admin:restaurant_menuitem_changelist' %}" class="gb-btn gb-btn--primary">See All Dishes</a>
+        <a href="{% url 'admin:restaurant_menuitem_add' %}" class="gb-btn gb-btn--outline">+ Add New Dish</a>
+        <a href="{% url 'admin:restaurant_menucategory_changelist' %}" class="gb-btn gb-btn--ghost">Food Categories</a>
+      </div>
+    </article>
+
+    <article class="gb-card">
+      <div class="gb-card__step">2 &middot; Guests &amp; Tables</div>
+      <h2>Orders, Bookings &amp; Messages</h2>
+      <p>Check incoming orders from the Menu Cart, confirm family table reservations, and read messages from Contact Us.</p>
+      <div class="gb-card__btns">
+        <a href="{% url 'admin:restaurant_foodorder_changelist' %}" class="gb-btn gb-btn--primary">Food Orders</a>
+        <a href="{% url 'admin:restaurant_reservation_changelist' %}" class="gb-btn gb-btn--outline">Table Bookings</a>
+        <a href="{% url 'admin:restaurant_contactenquiry_changelist' %}" class="gb-btn gb-btn--ghost">Guest Messages</a>
+      </div>
+    </article>
+
+    <article class="gb-card">
+      <div class="gb-card__step">3 &middot; Accounts &amp; Tax</div>
+      <h2>Billing, PAN Card &amp; PDFs</h2>
+      <p>Upload a PDF invoice to auto-fill PAN &amp; VAT (13%), download A4 PDF bills, or enter Golden Bite&rsquo;s PAN card number.</p>
+      <div class="gb-card__btns">
+        <a href="{% url 'admin:restaurant_billingrecord_add' %}" class="gb-btn gb-btn--primary">+ Scan / Add Bill</a>
+        <a href="{% url 'admin:restaurant_billingrecord_changelist' %}" class="gb-btn gb-btn--outline">All Saved Bills</a>
+        <a href="{% url 'admin:restaurant_restaurantinfo_changelist' %}" class="gb-btn gb-btn--ghost">Set Our PAN Card</a>
+      </div>
+    </article>
+
+    <article class="gb-card">
+      <div class="gb-card__step">4 &middot; Website Look &amp; Info</div>
+      <h2>Photos, Videos, Hours &amp; Text</h2>
+      <p>Update restaurant phone, address, Google Map, opening hours, homepage words, gallery photos, videos, and reviews.</p>
+      <div class="gb-card__btns">
+        <a href="{% url 'admin:restaurant_restaurantinfo_changelist' %}" class="gb-btn gb-btn--primary">Phone, Map &amp; Logo</a>
+        <a href="{% url 'admin:restaurant_openinghour_changelist' %}" class="gb-btn gb-btn--outline">Opening Hours</a>
+        <a href="{% url 'admin:restaurant_homepagecontent_changelist' %}" class="gb-btn gb-btn--ghost">Homepage Text</a>
+        <a href="{% url 'admin:restaurant_galleryimage_changelist' %}" class="gb-btn gb-btn--ghost">Photo Gallery</a>
+        <a href="{% url 'admin:restaurant_videoitem_changelist' %}" class="gb-btn gb-btn--ghost">Videos</a>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- Simple 3-Step Helper Strip -->
+  <section class="gb-howto">
+    <h3>How This Manager Works (3 Easy Steps)</h3>
+    <ol>
+      <li><strong>Click any button above</strong> (for example, <em>See All Dishes</em> or <em>+ Scan / Add Bill</em>).</li>
+      <li><strong>Type your update or upload a photo / PDF</strong> &mdash; photos are compressed automatically for fast loading.</li>
+      <li><strong>Click the dark Save button</strong> at the bottom &mdash; your website updates right away!</li>
+    </ol>
+  </section>
+
+  <!-- Collapsible Complete List of All Sections -->
+  <details class="gb-all-models">
+    <summary>Show All Sections &amp; Settings (Advanced List)</summary>
+    <div class="gb-all-models__body">
+      {% include "admin/app_list.html" with app_list=app_list show_changelinks=True %}
+    </div>
+  </details>
+
+</div>
+{% endblock %}

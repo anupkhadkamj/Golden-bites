@@ -1,0 +1,88 @@
+{% extends "admin/change_form.html" %}
+
+{% block form_top %}
+  <div style="margin-bottom: 18px; padding: 14px 16px; background: #fbf9f6; border: 1px solid #d9d2c7;">
+    <strong style="display:block; margin-bottom:6px; color:#1e1c1a;">Scan PDF Bill / Invoice to Auto-Fill PAN &amp; Form Fields</strong>
+    <p style="margin:0 0 10px; font-size:12px; color:#4a443e;">
+      Choose a PDF invoice or bill below to automatically extract PAN Card Number, Invoice Number, Date, Customer/Vendor details, Subtotal, VAT (13%), and Grand Total into this admin form.
+    </p>
+    <div style="display:flex; flex-wrap:wrap; align-items:center; gap:10px;">
+      <input type="file" id="admin-pdf-scan-input" accept="application/pdf,.pdf" style="font-size:13px;">
+      <button type="button" id="admin-pdf-scan-btn" class="button" style="padding:6px 14px; cursor:pointer;">Scan PDF &amp; Fill Form</button>
+      <span id="admin-pdf-scan-status" style="font-size:12px; color:#6b5535;"></span>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var input = document.getElementById("admin-pdf-scan-input");
+      var btn = document.getElementById("admin-pdf-scan-btn");
+      var status = document.getElementById("admin-pdf-scan-status");
+      if (!input || !btn) return;
+
+      btn.addEventListener("click", function () {
+        if (!input.files || !input.files[0]) {
+          status.textContent = "Please select a PDF file first.";
+          return;
+        }
+        var csrf = document.querySelector('input[name="csrfmiddlewaretoken"]');
+        var fd = new FormData();
+        fd.append("pdf_file", input.files[0]);
+        status.textContent = "Scanning PDF...";
+        btn.disabled = true;
+
+        fetch("/billing/scan-pdf/", {
+          method: "POST",
+          headers: csrf ? { "X-CSRFToken": csrf.value } : {},
+          credentials: "same-origin",
+          body: fd
+        })
+          .then(function (r) { return r.json().then(function (d) { return { ok: r.ok, data: d }; }); })
+          .then(function (res) {
+            if (!res.ok || !res.data.ok) {
+              status.textContent = (res.data && res.data.error) || "Could not scan PDF.";
+              return;
+            }
+            var fields = res.data.fields || {};
+            Object.keys(fields).forEach(function (name) {
+              if (fields[name] === "" || fields[name] == null) return;
+              var el = document.getElementById("id_" + name);
+              if (el) el.value = fields[name];
+            });
+            var rawEl = document.getElementById("id_extracted_text");
+            if (rawEl && res.data.raw_text) rawEl.value = res.data.raw_text;
+
+            // Also attach scanned PDF directly to the source_pdf file input if supported
+            var fileTarget = document.getElementById("id_source_pdf");
+            if (fileTarget && window.DataTransfer) {
+              try {
+                var dt = new DataTransfer();
+                dt.items.add(input.files[0]);
+                fileTarget.files = dt.files;
+              } catch (e) {}
+            }
+
+            // Fill first inline line items if present
+            var items = res.data.line_items || [];
+            items.forEach(function (item, idx) {
+              var d = document.getElementById("id_line_items-" + idx + "-description");
+              var q = document.getElementById("id_line_items-" + idx + "-quantity");
+              var r = document.getElementById("id_line_items-" + idx + "-rate");
+              var a = document.getElementById("id_line_items-" + idx + "-amount");
+              if (d) d.value = item.description || "";
+              if (q) q.value = item.quantity || "1";
+              if (r) r.value = item.rate || "0";
+              if (a) a.value = item.amount || "0";
+            });
+
+            status.textContent = res.data.warning || "PDF scanned and form auto-filled. Review fields and click Save.";
+          })
+          .catch(function () {
+            status.textContent = "Error scanning PDF.";
+          })
+          .finally(function () {
+            btn.disabled = false;
+          });
+      });
+    })();
+  </script>
+{% endblock %}

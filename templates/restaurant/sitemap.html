@@ -1,0 +1,57 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <span class="eyebrow">Directory</span>
+    <h1>Sitemap</h1>
+    <p class="lead">
+      A complete index of pages on the {{ site_info.name }} website.
+      <a href="/sitemap.xml" class="text-link" style="margin-left: 0.75rem;">XML Sitemap</a>
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container sitemap-grid">
+    <div class="sitemap-col">
+      <h2>Main Pages</h2>
+      <ul>
+        <li><a href="{% url 'restaurant:home' %}">Home</a></li>
+        <li><a href="{% url 'restaurant:about' %}">About Us</a></li>
+        <li><a href="{% url 'restaurant:menu' %}">Food Menu</a></li>
+        <li><a href="{% url 'restaurant:gallery' %}">Gallery</a></li>
+        <li><a href="{% url 'restaurant:videos' %}">Video Gallery</a></li>
+        <li><a href="{% url 'restaurant:reservation' %}">Reservation</a></li>
+        <li><a href="{% url 'restaurant:contact' %}">Contact Us</a></li>
+      </ul>
+    </div>
+
+    <div class="sitemap-col">
+      <h2>Menu &amp; Visuals</h2>
+      <ul>
+        {% for cat in menu_categories %}
+          <li><a href="{% url 'restaurant:menu' %}?category={{ cat.slug }}">Menu — {{ cat.name }}</a></li>
+        {% empty %}
+          <li class="muted">Menu categories appear here as published.</li>
+        {% endfor %}
+        {% for gcat in gallery_categories %}
+          <li><a href="{% url 'restaurant:gallery' %}">Gallery — {{ gcat.name }}</a></li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="sitemap-col">
+      <h2>Policies &amp; Utility</h2>
+      <ul>
+        <li><a href="{% url 'restaurant:privacy' %}">Privacy Policy</a></li>
+        <li><a href="{% url 'restaurant:terms' %}">Terms and Conditions</a></li>
+        <li><a href="{% url 'restaurant:cookies' %}">Cookie Policy</a></li>
+        <li><a href="{% url 'restaurant:offline' %}">Offline Page</a></li>
+        <li><a href="/sitemap.xml">XML Sitemap</a></li>
+        <li><a href="{% url 'restaurant:robots_txt' %}">Robots.txt</a></li>
+      </ul>
+    </div>
+  </div>
+</section>
+{% endblock %}

@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <span class="eyebrow">Table Reservations</span>
+    <h1>Reserve a Table</h1>
+    <p class="lead">
+      {{ site_info.reservation_note }}
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container form-layout">
+    <div class="form-panel">
+      {% if rate_limit_error %}
+        <div class="form-alert" role="alert">{{ rate_limit_error }}</div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.form_loaded_at }}
+        <div aria-hidden="true" class="hp-field">
+          <label for="{{ form.website.id_for_label }}">Website</label>
+          {{ form.website }}
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field form-field--full">
+            <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} *</label>
+            {{ form.full_name }}
+            {% for err in form.full_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }} *</label>
+            {{ form.phone }}
+            {% for err in form.phone.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+            {{ form.email }}
+            {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.reservation_date.id_for_label }}">{{ form.reservation_date.label }} *</label>
+            {{ form.reservation_date }}
+            {% for err in form.reservation_date.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.reservation_time.id_for_label }}">{{ form.reservation_time.label }} *</label>
+            {{ form.reservation_time }}
+            {% for err in form.reservation_time.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.guest_count.id_for_label }}">{{ form.guest_count.label }} *</label>
+            {{ form.guest_count }}
+            {% for err in form.guest_count.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.seating_preference.id_for_label }}">{{ form.seating_preference.label }}</label>
+            {{ form.seating_preference }}
+            {% for err in form.seating_preference.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="{{ form.special_requests.id_for_label }}">{{ form.special_requests.label }}</label>
+            {{ form.special_requests }}
+            {% for err in form.special_requests.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+        </div>
+
+        <div style="margin-top: 1.75rem;">
+          <button type="submit" class="btn">Request Reservation</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="aside-card">
+      <span class="eyebrow">Dining Notes</span>
+      <h3>Before You Join Us</h3>
+      <p>
+        Every reservation request is recorded directly with our host desk and assigned a personal booking reference.
+      </p>
+
+      <div class="info-list">
+        <div class="info-block">
+          <span class="info-block__label">Location</span>
+          <div class="info-block__value">{{ site_info.full_address }}</div>
+        </div>
+
+        {% if site_info.phone %}
+        <div class="info-block">
+          <span class="info-block__label">Direct Desk</span>
+          <div class="info-block__value"><a href="{{ site_info.clean_phone_href }}">{{ site_info.phone }}</a></div>
+        </div>
+        {% endif %}
+
+        {% if opening_hours %}
+        <div class="info-block">
+          <span class="info-block__label">Opening Hours</span>
+          <table class="hours-table">
+            <tbody>
+              {% for hour in opening_hours %}
+                <tr>
+                  <th scope="row">{{ hour.get_day_of_week_display|slice:":3" }}</th>
+                  <td>{{ hour.formatted_hours }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+      </div>
+    </aside>
+  </div>
+</section>
+{% endblock %}

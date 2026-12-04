@@ -1,0 +1,87 @@
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        {% if site_info.logo_dark %}
+          <img src="{{ site_info.logo_dark.url }}" alt="{{ site_info.name }}" class="brand__logo" style="margin-bottom: 1rem;">
+        {% else %}
+          <div class="footer-brand__name">{{ site_info.short_name|default:"Golden Bite" }}</div>
+        {% endif %}
+        <p>{{ site_info.footer_note }}</p>
+        <button type="button" class="btn btn--ghost-light btn--sm pwa-install-btn" data-pwa-install>
+          Install App
+        </button>
+      </div>
+
+      <div>
+        <h2 class="footer-col__title">Explore</h2>
+        <ul class="footer-links">
+          <li><a href="{% url 'restaurant:home' %}">Home</a></li>
+          <li><a href="{% url 'restaurant:about' %}">About Us</a></li>
+          <li><a href="{% url 'restaurant:menu' %}">Food Menu</a></li>
+          <li><a href="{% url 'restaurant:gallery' %}">Gallery</a></li>
+          <li><a href="{% url 'restaurant:videos' %}">Video Gallery</a></li>
+          <li><a href="{% url 'restaurant:billing' %}">Billing &amp; PAN</a></li>
+          <li><a href="{% url 'restaurant:reservation' %}">Reservation</a></li>
+          <li><a href="{% url 'restaurant:contact' %}">Contact Us</a></li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-col__title">Visit &amp; Contact</h2>
+        <ul class="footer-links">
+          <li>{{ site_info.full_address }}</li>
+          {% if site_info.phone %}
+            <li><a href="{{ site_info.clean_phone_href }}">{{ site_info.phone }}</a></li>
+          {% endif %}
+          {% if site_info.secondary_phone %}
+            <li>{{ site_info.secondary_phone }}</li>
+          {% endif %}
+          {% if site_info.email %}
+            <li><a href="mailto:{{ site_info.email }}">{{ site_info.email }}</a></li>
+          {% endif %}
+          <li>
+            <a href="{{ site_info.resolved_directions_url }}" target="_blank" rel="noopener noreferrer">
+              Directions on Google Maps &rarr;
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div>
+        <h2 class="footer-col__title">Hours &amp; Social</h2>
+        {% if opening_hours %}
+          <ul class="footer-links">
+            {% for hour in opening_hours %}
+              <li>{{ hour.get_day_of_week_display|slice:":3" }}: {{ hour.formatted_hours }}</li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p style="font-size: 0.9rem; color: var(--ink-on-dark-muted);">
+            Opening hours are updated directly from our restaurant desk. Please enquire or reserve ahead.
+          </p>
+        {% endif %}
+
+        {% if social_links %}
+          <ul class="footer-links" style="margin-top: 1.25rem;">
+            {% for link in social_links %}
+              <li>
+                <a href="{{ link.url }}" target="_blank" rel="noopener noreferrer">{{ link.display_label }}</a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% endif %}
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <p>&copy; {{ current_year }} {{ site_info.name }}. All rights reserved.</p>
+      <nav class="footer-legal" aria-label="Legal and Directory Links">
+        <a href="{% url 'restaurant:privacy' %}">Privacy Policy</a>
+        <a href="{% url 'restaurant:terms' %}">Terms &amp; Conditions</a>
+        <a href="{% url 'restaurant:cookies' %}">Cookie Policy</a>
+        <a href="{% url 'restaurant:html_sitemap' %}">Sitemap</a>
+      </nav>
+    </div>
+  </div>
+</footer>

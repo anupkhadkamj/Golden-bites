@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero page-hero--compact">
+  <div class="container page-hero__inner">
+    <span class="eyebrow">Dining, Cafe &amp; Cocktails</span>
+    <h1>The Menu</h1>
+    <p class="lead">
+      Select by category or search in real time. Nepali Rupee (रु.) prices, guest ratings, and instant cart ordering for {{ site_info.short_location }}.
+    </p>
+  </div>
+</section>
+
+<section
+  class="section menu-section"
+  data-menu-page
+  data-initial-category="{{ selected_category|default:'all' }}"
+  data-order-url="{% url 'restaurant:place_order' %}"
+  data-search-url="{% url 'restaurant:menu_search' %}"
+  data-is-staff="{{ request.user.is_staff|yesno:'true,false' }}"
+>
+  <div class="container">
+    {% if has_any_items %}
+      <!-- Compact Category Selector + Real-Time Search & Dietary Controls -->
+      <div class="menu-controls menu-controls--compact" aria-label="Menu Controls">
+        <div class="category-strip" role="tablist" aria-label="Select food category">
+          <button
+            type="button"
+            class="cat-pill {% if not selected_category %}is-active{% endif %}"
+            role="tab"
+            aria-selected="{% if not selected_category %}true{% else %}false{% endif %}"
+            data-menu-cat="all"
+          >
+            <span>All Dishes</span>
+            <span class="cat-pill__count">{{ total_dishes }}</span>
+          </button>
+          {% for cat in categories %}
+            <button
+              type="button"
+              class="cat-pill {% if selected_category == cat.slug %}is-active{% endif %}"
+              role="tab"
+              aria-selected="{% if selected_category == cat.slug %}true{% else %}false{% endif %}"
+              data-menu-cat="{{ cat.slug }}"
+            >
+              <span>{{ cat.name }}</span>
+              <span class="cat-pill__count">{{ cat.all_items|length }}</span>
+            </button>
+          {% endfor %}
+        </div>
+
+        <div class="menu-subcontrols">
+          <div class="menu-search">
+            <label for="menu-search-input" class="sr-only">Search menu dishes</label>
+            <input
+              id="menu-search-input"
+              type="search"
+              placeholder="Search dishes in real time (e.g. momo, thali, coffee)..."
+              autocomplete="off"
+              data-menu-search
+            >
+            <button
+              type="button"
+              class="menu-search__clear"
+              aria-label="Clear search"
+              data-menu-search-clear
+              hidden
+            >&times;</button>
+          </div>
+
+          <div class="menu-subcontrols__right">
+            <div class="dietary-filters" aria-label="Dietary and availability filters">
+              <button type="button" class="filter-btn is-active" data-menu-diet="all">All</button>
+              <button type="button" class="filter-btn" data-menu-diet="veg">Veg</button>
+              <button type="button" class="filter-btn" data-menu-diet="signature">Signature</button>
+              <button type="button" class="filter-btn" data-menu-diet="available">Available</button>
+            </div>
+            <label for="menu-sort-select" class="sr-only">Sort dishes</label>
+            <select id="menu-sort-select" class="menu-sort" data-menu-sort>
+              <option value="default">Sort: Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="rating_desc">Top Rated</option>
+            </select>
+          </div>
+        </div>
+        <div class="menu-live-bar">
+          <p class="menu-search-status" data-menu-status aria-live="polite">
+            Showing {{ total_dishes }} of {{ total_dishes }} dishes
+          </p>
+          <span class="menu-live-indicator" data-menu-live-indicator>
+            <span class="live-dot" aria-hidden="true"></span>
+            Live Menu Sync{% if request.user.is_staff %} &middot; Staff Quick-Edit Enabled{% endif %}
+          </span>
+        </div>
+      </div>
+
+      <!-- Compact Two-Column Workspace: Categorized Menu + Sticky Cart Card -->
+      <div class="menu-workspace">
+        <div class="menu-catalog">
+          {% for cat in categories %}
+            <section
+              class="menu-category-block menu-category-block--compact"
+              id="category-{{ cat.slug }}"
+              data-category-block="{{ cat.slug }}"
+              aria-labelledby="cat-title-{{ cat.slug }}"
+            >
+              <header class="menu-category-header menu-category-header--compact">
+                <h2 id="cat-title-{{ cat.slug }}">{{ cat.name }}</h2>
+                {% if cat.description %}<p>{{ cat.description }}</p>{% endif %}
+              </header>
+
+              <div class="menu-dish-grid">
+                {% for item in cat.all_items %}
+                  <article
+                    class="menu-dish-card menu-dish-card--compact {% if not item.is_available %}menu-dish-card--unavailable{% endif %}"
+                    data-menu-item
+                    data-item-id="{{ item.pk }}"
+                    data-item-name="{{ item.name }}"
+                    data-item-price="{{ item.price|default:'' }}"
+                    data-item-category="{{ cat.name }}"
+                    data-search-text="{{ item.name|lower }} {{ item.description|lower }} {{ cat.name|lower }}"
+                    data-veg="{{ item.is_vegetarian|yesno:'true,false' }}"
+                    data-signature="{{ item.is_signature|yesno:'true,false' }}"
+                    data-available="{{ item.is_available|yesno:'true,false' }}"
+                  >
+                    {% if item.image %}
+                      <div class="menu-dish-card__media">
+                        <img
+                          src="{{ item.image.url }}"
+                          alt="{{ item.image_alt|default:item.name }}"
+                          loading="lazy"
+                          decoding="async"
+                          width="76"
+                          height="76"
+                        >
+                      </div>
+                    {% endif %}
+
+                    <div class="menu-dish-card__body">
+                      <div class="menu-dish-card__top">
+                        <h3 class="menu-dish-card__name">{{ item.name }}</h3>
+                        {% if item.rating %}
+                          <div class="dish-rating" aria-label="Rated {{ item.rating }} out of 5">
+                            <span class="dish-rating__star" aria-hidden="true">&#9733;</span>
+                            <span class="dish-rating__score">{{ item.rating }}</span>
+                            {% if item.rating_count %}
+                              <span class="dish-rating__count">({{ item.rating_count }})</span>
+                            {% endif %}
+                          </div>
+                        {% endif %}
+                      </div>
+
+                      {% if item.description %}
+                        <p class="menu-dish-card__desc">{{ item.description }}</p>
+                      {% endif %}
+
+                      {% if item.is_vegetarian or item.is_vegan or item.is_signature or item.is_spicy or item.allergens or not item.is_available %}
+                        <div class="tag-row">
+                          {% if not item.is_available %}<span class="tag tag--unavailable">Unavailable</span>{% endif %}
+                          {% if item.is_signature %}<span class="tag tag--signature">Signature</span>{% endif %}
+                          {% if item.is_vegetarian %}<span class="tag">Veg</span>{% endif %}
+                          {% if item.is_vegan %}<span class="tag">Vegan</span>{% endif %}
+                          {% if item.is_spicy %}<span class="tag">Spiced</span>{% endif %}
+                          {% if item.allergens %}<span class="tag">{{ item.allergens }}</span>{% endif %}
+                        </div>
+                      {% endif %}
+
+                      <div class="menu-dish-card__footer">
+                        <div class="dish-price-npr">
+                          {% if item.nepali_price %}
+                            <span class="dish-price-npr__amount">{{ item.nepali_price }}</span>
+                            <span class="dish-price-npr__code">NPR</span>
+                          {% else %}
+                            <span class="dish-price-npr__code">Seasonal</span>
+                          {% endif %}
+                        </div>
+
+                        <div class="dish-order-action" data-dish-action="{{ item.pk }}">
+                          {% if item.can_order %}
+                            <button
+                              type="button"
+                              class="btn btn--outline btn--xs dish-add-btn"
+                              data-add-to-order="{{ item.pk }}"
+                              aria-label="Add {{ item.name }} to cart"
+                            >+ Add</button>
+                            <div class="qty-stepper" data-dish-stepper="{{ item.pk }}" hidden>
+                              <button
+                                type="button"
+                                class="qty-stepper__btn"
+                                data-qty-dec="{{ item.pk }}"
+                                aria-label="Decrease quantity of {{ item.name }}"
+                              >&minus;</button>
+                              <span class="qty-stepper__val" data-qty-val="{{ item.pk }}">0</span>
+                              <button
+                                type="button"
+                                class="qty-stepper__btn"
+                                data-qty-inc="{{ item.pk }}"
+                                aria-label="Increase quantity of {{ item.name }}"
+                              >+</button>
+                            </div>
+                          {% else %}
+                            <span class="dish-order-disabled">Ask Server</span>
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+
+          <div class="editorial-notice" data-menu-empty hidden>
+            <h3>No Matching Dishes</h3>
+            <p>No dishes match your current category, dietary filter, or search phrase.</p>
+            <div class="btn-group">
+              <button type="button" class="btn btn--outline btn--sm" data-menu-reset>Reset Filters</button>
+            </div>
+          </div>
+        </div>
+
+        {% include "partials/cart_card.html" %}
+      </div>
+    {% else %}
+      <div class="editorial-notice">
+        <span class="eyebrow">Live Kitchen Menu</span>
+        <h3>Our Menu Is Currently Being Curated</h3>
+        <p>
+          To keep every dish description, Nepali Rupee price, rating, and availability accurate, Golden Bite publishes
+          all menu items directly from our restaurant management system.
+        </p>
+        <div class="btn-group">
+          <a href="{% url 'restaurant:reservation' %}" class="btn">Reserve a Table</a>
+          <a href="{% url 'restaurant:contact' %}" class="btn btn--outline">Contact Our Team</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

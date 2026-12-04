@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <span class="eyebrow">Film &amp; Atmosphere</span>
+    <h1>Video Gallery</h1>
+    <p class="lead">
+      Short films capturing the warmth of our dining room, kitchen craft, cafe pours, and evening hospitality.
+    </p>
+  </div>
+</section>
+
+<section class="section" data-video-page>
+  <div class="container">
+    {% if videos %}
+      {% if video_categories %}
+        <div class="filter-bar">
+          <div class="filter-tabs" role="tablist" aria-label="Video Categories">
+            <button type="button" class="filter-btn is-active" data-video-filter="all">All Videos</button>
+            {% for slug, label in video_categories %}
+              <button type="button" class="filter-btn" data-video-filter="{{ slug }}">{{ label }}</button>
+            {% endfor %}
+          </div>
+          <a href="{% url 'restaurant:gallery' %}" class="text-link">Photo Gallery &rarr;</a>
+        </div>
+      {% endif %}
+
+      <div class="video-grid">
+        {% for video in videos %}
+          <article class="video-card" data-video-card data-video-cat="{{ video.category }}">
+            <div class="video-stage" data-video-stage>
+              {% if video.video_file %}
+                <video controls preload="metadata" {% if video.thumbnail %}poster="{{ video.thumbnail.url }}"{% endif %}>
+                  <source src="{{ video.video_file.url }}" type="video/mp4">
+                  Your browser does not support video playback.
+                </video>
+              {% elif video.resolved_embed_url %}
+                {% if video.thumbnail %}
+                  <img src="{{ video.thumbnail.url }}" alt="{{ video.thumbnail_alt }}" loading="lazy" decoding="async">
+                {% endif %}
+                <div class="video-stage__overlay">
+                  <button
+                    type="button"
+                    class="play-btn"
+                    aria-label="Play video: {{ video.title }}"
+                    data-video-embed-btn
+                    data-embed-url="{{ video.resolved_embed_url }}"
+                    data-video-title="{{ video.title }}"
+                  >&#9654;</button>
+                </div>
+              {% endif %}
+            </div>
+            <div class="video-card__body">
+              <div class="video-card__meta">
+                <span>{{ video.get_category_display }}</span>
+                {% if video.duration_label %}<span>{{ video.duration_label }}</span>{% endif %}
+              </div>
+              <h3>{{ video.title }}</h3>
+              {% if video.description %}<p>{{ video.description }}</p>{% endif %}
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% elif home_video.intro_video_file or home_video.resolved_video_embed_url %}
+      <div class="video-stage" data-video-stage>
+        {% if home_video.intro_video_file %}
+          <video controls preload="metadata" {% if home_video.video_poster_image %}poster="{{ home_video.video_poster_image.url }}"{% endif %}>
+            <source src="{{ home_video.intro_video_file.url }}" type="video/mp4">
+          </video>
+        {% else %}
+          {% if home_video.video_poster_image %}
+            <img src="{{ home_video.video_poster_image.url }}" alt="{{ home_video.video_poster_alt }}" loading="lazy" decoding="async">
+          {% endif %}
+          <div class="video-stage__overlay">
+            <button
+              type="button"
+              class="play-btn"
+              aria-label="Play {{ home_video.video_heading }}"
+              data-video-embed-btn
+              data-embed-url="{{ home_video.resolved_video_embed_url }}"
+              data-video-title="{{ home_video.video_heading }}"
+            >&#9654;</button>
+          </div>
+        {% endif %}
+      </div>
+    {% else %}
+      <div class="editorial-notice">
+        <span class="eyebrow">Coming to Film</span>
+        <h3>Video Stories Coming Soon</h3>
+        <p>
+          Restaurant films and kitchen stories uploaded via our Video CMS (MP4, WebM, YouTube, or Vimeo)
+          will appear here automatically.
+        </p>
+        <div class="btn-group">
+          <a href="{% url 'restaurant:gallery' %}" class="btn btn--outline btn--sm">Explore Photo Gallery</a>
+          <a href="{% url 'restaurant:reservation' %}" class="btn btn--sm">Reserve a Table</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}

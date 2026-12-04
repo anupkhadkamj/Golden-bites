@@ -1,0 +1,150 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="receipt-card thankyou-card">
+      <div class="ty-check" aria-hidden="true">
+        <svg viewBox="0 0 64 64" width="64" height="64" fill="none">
+          <circle class="ty-check__halo" cx="32" cy="32" r="29" />
+          <circle class="ty-check__circle" cx="32" cy="32" r="26" />
+          <path class="ty-check__mark" d="M21 33.5L28.5 41L44 25" />
+        </svg>
+      </div>
+
+      <div class="ty-fade ty-fade--1">
+        {% if receipt and receipt.kind == "reservation" %}
+        <span class="eyebrow">Reservation Received</span>
+        <h1>Thank You, {{ receipt.full_name }}</h1>
+        <hr class="rule rule--center">
+        <p>
+          Your table request at {{ site_info.name }} has been saved. Our host desk will review and confirm your booking
+          shortly.
+        </p>
+        <div class="receipt-code" aria-label="Reservation reference">{{ receipt.reference_code }}</div>
+
+        <div class="receipt-summary">
+          <dl>
+            <dt>Date</dt>
+            <dd>{{ receipt.date }}</dd>
+            <dt>Time</dt>
+            <dd>{{ receipt.time }}</dd>
+            <dt>Guests</dt>
+            <dd>{{ receipt.guest_count }}</dd>
+            <dt>Seating</dt>
+            <dd>{{ receipt.seating }}</dd>
+          </dl>
+        </div>
+        <div class="btn-group no-print" style="justify-content: center;">
+          <button type="button" class="btn btn--outline btn--sm" onclick="window.print()">Print Confirmation</button>
+          <a href="{% url 'restaurant:menu' %}" class="btn btn--sm">Browse Menu</a>
+          <a href="{% url 'restaurant:home' %}" class="btn btn--outline btn--sm">Return Home</a>
+        </div>
+
+        {% elif receipt and receipt.kind == "order" %}
+        <span class="eyebrow">Order Sent to Kitchen</span>
+        <h1>Thank You, {{ receipt.full_name }}</h1>
+        <hr class="rule rule--center">
+        <p>
+          Your order with {{ site_info.name }} has been received. Please keep your order reference code handy.
+        </p>
+        <div class="receipt-code" aria-label="Order reference">{{ receipt.order_code }}</div>
+
+        <div class="receipt-summary">
+          <dl>
+            <dt>Order Type</dt>
+            <dd>{{ receipt.order_type }}</dd>
+            <dt>Contact</dt>
+            <dd>{{ receipt.phone }}</dd>
+            {% if receipt.table_number %}
+            <dt>Table</dt>
+            <dd>{{ receipt.table_number }}</dd>
+            {% endif %}
+            {% if receipt.delivery_address %}
+            <dt>Delivery Address</dt>
+            <dd>{{ receipt.delivery_address }}</dd>
+            {% endif %}
+            {% if receipt.notes %}
+            <dt>Special Notes</dt>
+            <dd>{{ receipt.notes }}</dd>
+            {% endif %}
+          </dl>
+
+          <table class="receipt-items-table" aria-label="Ordered dishes">
+            <thead>
+              <tr>
+                <th scope="col">Dish</th>
+                <th scope="col">Qty</th>
+                <th scope="col">Amount</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for line in receipt.items %}
+              <tr>
+                <td>{{ line.name }}</td>
+                <td>&times;{{ line.qty }}</td>
+                <td>{{ line.line_total }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+            <tfoot>
+              <tr>
+                <th scope="row" colspan="2">Total (NPR)</th>
+                <td>{{ receipt.subtotal }}</td>
+              </tr>
+            </tfoot>
+          </table>
+        </div>
+        <div class="btn-group no-print" style="justify-content: center;">
+          <button type="button" class="btn btn--outline btn--sm" onclick="window.print()">Print Receipt</button>
+          <a href="{% url 'restaurant:menu' %}" class="btn btn--sm">Order More</a>
+          <a href="{% url 'restaurant:home' %}" class="btn btn--outline btn--sm">Return Home</a>
+        </div>
+
+        {% elif receipt and receipt.kind == "contact" %}
+        <span class="eyebrow">Message Received</span>
+        <h1>Thank You, {{ receipt.full_name }}</h1>
+        <hr class="rule rule--center">
+        <p>
+          We have received your enquiry regarding <strong>&ldquo;{{ receipt.subject }}&rdquo;</strong>. Our team in {{
+          site_info.short_location }} will reply shortly.
+        </p>
+        <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
+          <a href="{% url 'restaurant:home' %}" class="btn">Return Home</a>
+          <a href="{% url 'restaurant:menu' %}" class="btn btn--outline">Explore Menu</a>
+        </div>
+
+        {% else %}
+        <span class="eyebrow">Thank You</span>
+        <h1>We Appreciate Your Visit</h1>
+        <hr class="rule rule--center">
+        <p>
+          Thank you for connecting with {{ site_info.name }} in {{ site_info.short_location }}. Whether you are planning
+          a family dinner, coffee break, or evening gathering, our table is ready for you.
+        </p>
+
+        <div class="quick-nav-cards">
+          <a href="{% url 'restaurant:menu' %}" class="quick-nav-card">
+            <strong>Explore Food Menu</strong>
+            <span>Browse dishes with Nepali Rupee prices &amp; cart ordering.</span>
+          </a>
+          <a href="{% url 'restaurant:reservation' %}" class="quick-nav-card">
+            <strong>Reserve a Table</strong>
+            <span>Book family seating or evening cocktails online.</span>
+          </a>
+          <a href="{% url 'restaurant:gallery' %}" class="quick-nav-card">
+            <strong>View Gallery</strong>
+            <span>See our dining room, kitchen craft &amp; ambiance.</span>
+          </a>
+        </div>
+
+        <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
+          <a href="{% url 'restaurant:home' %}" class="btn">Return Home</a>
+          <a href="{% url 'restaurant:contact' %}" class="btn btn--outline">Contact Us</a>
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

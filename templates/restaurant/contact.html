@@ -1,0 +1,139 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="page-hero">
+  <div class="container page-hero__inner">
+    <span class="eyebrow">Get in Touch</span>
+    <h1>Contact Us</h1>
+    <p class="lead">
+      Questions about family gatherings, private celebrations, dietary requests, or directions in {{ site_info.short_location }}? Write to us directly.
+    </p>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container form-layout">
+    <div class="form-panel">
+      {% if rate_limit_error %}
+        <div class="form-alert" role="alert">{{ rate_limit_error }}</div>
+      {% endif %}
+
+      {% if form.non_field_errors %}
+        <div class="form-alert" role="alert">
+          {% for error in form.non_field_errors %}{{ error }}{% endfor %}
+        </div>
+      {% endif %}
+
+      <form method="post" novalidate>
+        {% csrf_token %}
+        {{ form.form_loaded_at }}
+        <div aria-hidden="true" class="hp-field">
+          <label for="{{ form.website.id_for_label }}">Website</label>
+          {{ form.website }}
+        </div>
+
+        <div class="form-grid">
+          <div class="form-field form-field--full">
+            <label for="{{ form.full_name.id_for_label }}">{{ form.full_name.label }} *</label>
+            {{ form.full_name }}
+            {% for err in form.full_name.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.email.id_for_label }}">{{ form.email.label }} *</label>
+            {{ form.email }}
+            {% for err in form.email.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field">
+            <label for="{{ form.phone.id_for_label }}">{{ form.phone.label }}</label>
+            {{ form.phone }}
+            {% for err in form.phone.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="{{ form.subject.id_for_label }}">{{ form.subject.label }} *</label>
+            {{ form.subject }}
+            {% for err in form.subject.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+
+          <div class="form-field form-field--full">
+            <label for="{{ form.message.id_for_label }}">{{ form.message.label }} *</label>
+            {{ form.message }}
+            {% for err in form.message.errors %}<span class="form-error">{{ err }}</span>{% endfor %}
+          </div>
+        </div>
+
+        <div style="margin-top: 1.75rem;">
+          <button type="submit" class="btn">Send Enquiry</button>
+        </div>
+      </form>
+    </div>
+
+    <aside class="aside-card">
+      <span class="eyebrow">Restaurant Details</span>
+      <h3>{{ site_info.short_name }}</h3>
+
+      <div class="info-list">
+        <div class="info-block">
+          <span class="info-block__label">Address</span>
+          <div class="info-block__value">{{ site_info.full_address }}</div>
+        </div>
+
+        {% if site_info.phone %}
+        <div class="info-block">
+          <span class="info-block__label">Telephone</span>
+          <div class="info-block__value">
+            <a href="{{ site_info.clean_phone_href }}">{{ site_info.phone }}</a>
+            {% if site_info.secondary_phone %}<br>{{ site_info.secondary_phone }}{% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if site_info.email %}
+        <div class="info-block">
+          <span class="info-block__label">Email</span>
+          <div class="info-block__value"><a href="mailto:{{ site_info.email }}">{{ site_info.email }}</a></div>
+        </div>
+        {% endif %}
+
+        {% if opening_hours %}
+        <div class="info-block">
+          <span class="info-block__label">Opening Hours</span>
+          <table class="hours-table">
+            <tbody>
+              {% for hour in opening_hours %}
+                <tr>
+                  <th scope="row">{{ hour.get_day_of_week_display }}</th>
+                  <td>{{ hour.formatted_hours }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        <div style="margin-top: 0.5rem;">
+          <a href="{{ site_info.resolved_directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">
+            Open in Google Maps
+          </a>
+        </div>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<section class="section section--paper" aria-label="Restaurant Map">
+  <div class="container">
+    <div class="map-frame" style="min-height: 420px;">
+      <iframe
+        src="{{ site_info.resolved_map_embed_url }}"
+        title="Map location for {{ site_info.name }}, {{ site_info.short_location }}"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</section>
+{% endblock %}

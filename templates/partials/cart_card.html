@@ -1,0 +1,98 @@
+<div class="order-drawer-backdrop" data-order-backdrop hidden></div>
+<aside
+  class="order-card"
+  id="cart-section"
+  aria-label="Your Order Cart"
+  data-order-card
+>
+  <div class="order-card__header">
+    <div>
+      <span class="eyebrow" style="margin-bottom: 0.15rem;">Order Cart</span>
+      <h2 class="order-card__title">
+        Cart
+        <span class="order-count-pill" data-order-count>0</span>
+      </h2>
+    </div>
+    <div class="order-card__header-actions">
+      <button type="button" class="order-clear-btn" data-order-clear hidden>Clear</button>
+      <button
+        type="button"
+        class="order-drawer-close"
+        aria-label="Close cart"
+        data-order-close
+      >&times;</button>
+    </div>
+  </div>
+
+  <div class="order-type-tabs" role="radiogroup" aria-label="Order fulfillment type">
+    <button type="button" class="order-type-btn is-active" data-order-type="dine_in" aria-pressed="true">Dine-In</button>
+    <button type="button" class="order-type-btn" data-order-type="takeaway" aria-pressed="false">Takeaway</button>
+    <button type="button" class="order-type-btn" data-order-type="delivery" aria-pressed="false">Delivery</button>
+  </div>
+
+  <div class="order-card__empty" data-order-empty>
+    <p>Your cart is empty.</p>
+    <span>Click <strong>+ Add</strong> on any dish to build your order in Nepali Rupees (रु.).</span>
+  </div>
+
+  <ul class="order-lines" data-order-lines hidden></ul>
+
+  <div class="order-summary" data-order-summary hidden>
+    <div class="order-summary__row">
+      <span>Items</span>
+      <span data-order-item-total>0</span>
+    </div>
+    <div class="order-summary__row order-summary__total">
+      <span>Total</span>
+      <strong data-order-subtotal>रु. 0</strong>
+    </div>
+  </div>
+
+  <form class="order-checkout-form" data-order-form hidden novalidate>
+    {% csrf_token %}
+    <input type="text" name="website" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true">
+
+    <div class="form-alert" role="alert" data-order-error hidden></div>
+
+    <div class="order-form-compact">
+      <div class="form-field">
+        <label for="order-name">Name *</label>
+        <input id="order-name" name="customer_name" type="text" placeholder="Full name" autocomplete="name" required>
+      </div>
+
+      <div class="form-field">
+        <label for="order-phone">Phone *</label>
+        <input id="order-phone" name="phone" type="tel" placeholder="98XXXXXXXX" autocomplete="tel" required>
+      </div>
+
+      <div class="form-field order-form-compact__full" data-field-table>
+        <label for="order-table">Table No. (Optional)</label>
+        <input id="order-table" name="table_number" type="text" placeholder="e.g. Table 4">
+      </div>
+
+      <div class="form-field order-form-compact__full" data-field-address hidden>
+        <label for="order-address">Delivery Address *</label>
+        <input id="order-address" name="delivery_address" type="text" placeholder="Ward / Chowk, Mahendranagar">
+      </div>
+
+      <div class="form-field order-form-compact__full">
+        <label for="order-notes">Note (Optional)</label>
+        <input id="order-notes" name="notes" type="text" placeholder="Spice level or allergies">
+      </div>
+    </div>
+
+    <button type="submit" class="btn btn--sm order-submit-btn" data-order-submit>
+      Place Order
+    </button>
+  </form>
+</aside>
+
+<div class="mobile-order-bar" data-mobile-order-bar hidden>
+  <div class="mobile-order-bar__info">
+    <strong data-mobile-order-count>0 items</strong>
+    <span data-mobile-order-total>रु. 0</span>
+  </div>
+  <button type="button" class="btn btn--ivory btn--sm" data-order-open>
+    Open Cart
+  </button>
+</div>

@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="section">
+  <div class="container">
+    <div class="receipt-card">
+      <div class="error-code-display" aria-hidden="true">404</div>
+      <span class="eyebrow">Page Not Found</span>
+      <h1>We Could Not Find That Page</h1>
+      <hr class="rule rule--center">
+      <p>
+        The link you followed may be outdated or mistyped. You can head straight back to {{ site_info.short_name }} using one of the options below.
+      </p>
+
+      <div class="quick-nav-cards">
+        <a href="{% url 'restaurant:home' %}" class="quick-nav-card">
+          <strong>Homepage</strong>
+          <span>Return to the main dining room &amp; overview.</span>
+        </a>
+        <a href="{% url 'restaurant:menu' %}" class="quick-nav-card">
+          <strong>Food Menu</strong>
+          <span>Browse dishes by category &amp; order online.</span>
+        </a>
+        <a href="{% url 'restaurant:reservation' %}" class="quick-nav-card">
+          <strong>Reserve a Table</strong>
+          <span>Book a table in {{ site_info.short_location }}.</span>
+        </a>
+      </div>
+
+      <div class="btn-group" style="justify-content: center; margin-top: 2rem;">
+        <a href="{% url 'restaurant:home' %}" class="btn">Return Home</a>
+        <a href="{% url 'restaurant:contact' %}" class="btn btn--outline">Contact Us</a>
+        <a href="{% url 'restaurant:html_sitemap' %}" class="btn btn--outline">View Sitemap</a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

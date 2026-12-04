@@ -1,0 +1,332 @@
+/* Golden Bite Easy Manager — Clean, Kid-Simple, Flat Admin Theme */
+:root {
+  --primary: #1e1c1a;
+  --secondary: #2d2926;
+  --accent: #e5d8c0;
+  --primary-fg: #f7f4ef;
+  --body-bg: #f7f4ef;
+  --body-fg: #1e1c1a;
+  --body-quiet-color: #6b6258;
+  --hairline-color: #ddd6ca;
+  --border-color: #cfc6b8;
+  --darkened-bg: #fbf9f6;
+  --header-bg: #1e1c1a;
+  --header-color: #f7f4ef;
+  --header-link-color: #f7f4ef;
+  --breadcrumbs-bg: #ece6dc;
+  --breadcrumbs-fg: #4a443e;
+  --breadcrumbs-link-fg: #1e1c1a;
+  --link-fg: #6b5535;
+  --link-hover-color: #1e1c1a;
+  --button-bg: #1e1c1a;
+  --button-hover-bg: #8a714b;
+  --default-button-bg: #8a714b;
+  --default-button-hover-bg: #6b5535;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  background-color: #f7f4ef;
+  color: #1e1c1a;
+}
+
+#header {
+  padding: 14px 24px;
+  border-bottom: 1px solid #3c3630;
+}
+
+#site-name a {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1.25rem;
+  letter-spacing: 0.01em;
+}
+
+/* Friendly Top Navigation Shortcuts */
+.gb-top-shortcuts {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(247, 244, 239, 0.14);
+}
+
+.gb-top-shortcuts a {
+  display: inline-block;
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.03em;
+  color: #f7f4ef !important;
+  background: rgba(247, 244, 239, 0.08);
+  border: 1px solid rgba(247, 244, 239, 0.2);
+  border-radius: 2px;
+  text-decoration: none;
+}
+
+.gb-top-shortcuts a:hover {
+  background: #8a714b;
+  border-color: #8a714b;
+}
+
+.gb-top-shortcuts a.gb-top-shortcuts__site {
+  margin-left: auto;
+  background: #f7f4ef;
+  color: #1e1c1a !important;
+  border-color: #f7f4ef;
+  font-weight: 600;
+}
+
+/* Easy Visual Dashboard */
+.gb-dash {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 12px 0 36px;
+}
+
+.gb-dash-hero {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 24px 28px;
+  margin-bottom: 22px;
+  background: #ffffff;
+  border: 1px solid #ddd6ca;
+}
+
+.gb-dash-eyebrow {
+  display: inline-block;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a714b;
+  margin-bottom: 6px;
+}
+
+.gb-dash-hero h1 {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 24px;
+  font-weight: 500;
+  color: #1e1c1a;
+}
+
+.gb-dash-hero p {
+  margin: 0;
+  font-size: 14px;
+  color: #4a443e;
+}
+
+.gb-dash-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+/* Big Stat Counters */
+.gb-stat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.gb-stat-card {
+  display: flex;
+  flex-direction: column;
+  padding: 18px 20px;
+  background: #ffffff;
+  border: 1px solid #ddd6ca;
+  text-decoration: none;
+}
+
+.gb-stat-card:hover {
+  border-color: #1e1c1a;
+}
+
+.gb-stat-card--alert {
+  border-left: 4px solid #8a714b;
+  background: #fdfaf4;
+}
+
+.gb-stat-card__num {
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 28px;
+  font-weight: 600;
+  line-height: 1.1;
+  color: #1e1c1a;
+  margin-bottom: 6px;
+}
+
+.gb-stat-card__label {
+  font-size: 13px;
+  color: #4a443e;
+}
+
+/* 4 Main Plain-English Action Cards */
+.gb-action-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 22px;
+}
+
+.gb-card {
+  padding: 24px;
+  background: #ffffff;
+  border: 1px solid #ddd6ca;
+  display: flex;
+  flex-direction: column;
+}
+
+.gb-card__step {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #8a714b;
+  margin-bottom: 6px;
+}
+
+.gb-card h2 {
+  margin: 0 0 8px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 20px;
+  font-weight: 500;
+  color: #1e1c1a;
+  background: none;
+  padding: 0;
+}
+
+.gb-card p {
+  margin: 0 0 18px;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #4a443e;
+}
+
+.gb-card__btns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: auto;
+}
+
+.gb-btn {
+  display: inline-block;
+  padding: 9px 15px;
+  font-size: 13px;
+  font-weight: 600;
+  border-radius: 2px;
+  text-decoration: none;
+  border: 1px solid #1e1c1a;
+  cursor: pointer;
+}
+
+.gb-btn--primary {
+  background: #1e1c1a;
+  color: #f7f4ef !important;
+}
+
+.gb-btn--primary:hover {
+  background: #8a714b;
+  border-color: #8a714b;
+}
+
+.gb-btn--outline {
+  background: #ffffff;
+  color: #1e1c1a !important;
+}
+
+.gb-btn--outline:hover {
+  background: #ece6dc;
+}
+
+.gb-btn--ghost {
+  background: #f7f4ef;
+  border-color: #cfc6b8;
+  color: #4a443e !important;
+}
+
+.gb-btn--ghost:hover {
+  border-color: #1e1c1a;
+  color: #1e1c1a !important;
+}
+
+/* 3-Step Guide Box */
+.gb-howto {
+  padding: 20px 24px;
+  margin-bottom: 22px;
+  background: #ece6dc;
+  border: 1px solid #cfc6b8;
+}
+
+.gb-howto h3 {
+  margin: 0 0 10px;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 16px;
+  color: #1e1c1a;
+}
+
+.gb-howto ol {
+  margin: 0;
+  padding-left: 20px;
+  font-size: 14px;
+  line-height: 1.75;
+  color: #3a342e;
+}
+
+/* Collapsible Full Model List */
+.gb-all-models {
+  background: #ffffff;
+  border: 1px solid #ddd6ca;
+  padding: 14px 20px;
+}
+
+.gb-all-models summary {
+  font-size: 14px;
+  font-weight: 600;
+  color: #4a443e;
+  cursor: pointer;
+}
+
+.gb-all-models__body {
+  margin-top: 16px;
+}
+
+/* Bigger, Friendlier Form Inputs & Save Buttons Inside Admin */
+.form-row {
+  padding: 12px 10px;
+}
+
+.submit-row {
+  padding: 14px 18px;
+  background: #ece6dc;
+  border: 1px solid #cfc6b8;
+}
+
+.submit-row input.default {
+  padding: 10px 22px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+@media (max-width: 960px) {
+  .gb-stat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .gb-action-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .gb-stat-grid {
+    grid-template-columns: 1fr;
+  }
+}

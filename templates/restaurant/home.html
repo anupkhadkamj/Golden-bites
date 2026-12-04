@@ -1,0 +1,593 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block extra_head %}
+<script type="application/ld+json">{{ restaurant_json_ld|safe }}</script>
+{% endblock %}
+
+{% block content %}
+<!-- 1. Cinematic Editorial Hero -->
+<section class="hero" aria-label="Introduction">
+  {% if home.hero_image %}
+  <div class="hero__media">
+    <img
+      src="{{ home.hero_image.url }}"
+      alt="{{ home.hero_image_alt }}"
+      fetchpriority="high"
+      decoding="async"
+    >
+  </div>
+  {% endif %}
+  <div class="hero__scrim" aria-hidden="true"></div>
+  <div class="container hero__content">
+    <span class="eyebrow eyebrow--light">{{ home.hero_eyebrow }}</span>
+    <h1>{{ home.hero_title }}</h1>
+    <p>{{ home.hero_subtitle }}</p>
+    <div class="btn-group">
+      <a href="{% url 'restaurant:reservation' %}" class="btn btn--ivory">{{ home.hero_primary_cta_text }}</a>
+      <a href="{% url 'restaurant:menu' %}" class="btn btn--ghost-light">{{ home.hero_secondary_cta_text }}</a>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Restaurant Introduction -->
+<section class="section">
+  <div class="container split">
+    <div>
+      <span class="eyebrow">{{ home.intro_eyebrow }}</span>
+      <h2>{{ home.intro_heading }}</h2>
+      <hr class="rule">
+      <p class="lead">{{ home.intro_body }}</p>
+      <div style="margin-top: 1.75rem;">
+        <a href="{% url 'restaurant:about' %}" class="text-link">Read Our Story &rarr;</a>
+      </div>
+    </div>
+    {% if home.intro_image %}
+    <div class="split__media">
+      <div class="media-frame media-frame--portrait">
+        <img src="{{ home.intro_image.url }}" alt="{{ home.intro_image_alt }}" loading="lazy" decoding="async">
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 3. Featured Food & Dishes -->
+<section class="section section--paper" aria-labelledby="featured-dishes-heading">
+  <div class="container">
+    <div class="section-header-row">
+      <div class="section-header">
+        <span class="eyebrow">{{ home.featured_eyebrow }}</span>
+        <h2 id="featured-dishes-heading">{{ home.featured_heading }}</h2>
+        {% if home.featured_subtitle %}<p>{{ home.featured_subtitle }}</p>{% endif %}
+      </div>
+      <a href="{% url 'restaurant:menu' %}" class="text-link">View Full Menu &rarr;</a>
+    </div>
+
+    {% if featured_items %}
+      <div class="dish-grid">
+        {% for item in featured_items %}
+          <article class="dish-card">
+            {% if item.image %}
+            <div class="dish-card__image">
+              <img src="{{ item.image.url }}" alt="{{ item.image_alt|default:item.name }}" loading="lazy" decoding="async">
+            </div>
+            {% endif %}
+            <div class="dish-card__body">
+              <div class="dish-card__head">
+                <h3 class="dish-card__title">{{ item.name }}</h3>
+                {% if item.nepali_price %}
+                  <span class="dish-card__price">{{ item.nepali_price }}</span>
+                {% endif %}
+              </div>
+              {% if item.rating %}
+                <div class="dish-rating" style="margin-bottom: 0.5rem;" aria-label="Rated {{ item.rating }} out of 5">
+                  <span class="dish-rating__star" aria-hidden="true">&#9733;</span>
+                  <span class="dish-rating__score">{{ item.rating }}</span>
+                </div>
+              {% endif %}
+              {% if item.description %}<p class="dish-card__desc">{{ item.description }}</p>{% endif %}
+              <div class="tag-row">
+                <span class="tag">{{ item.category.name }}</span>
+                {% if item.is_vegetarian %}<span class="tag">Vegetarian</span>{% endif %}
+                {% if item.is_signature %}<span class="tag">Signature</span>{% endif %}
+                {% if item.is_spicy %}<span class="tag">Spiced</span>{% endif %}
+              </div>
+            </div>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="editorial-notice">
+        <h3>Seasonal Highlights Published Live</h3>
+        <p>
+          Our kitchen publishes featured dishes directly through our menu system so every dish,
+          description, and price remains accurate. Explore our dining menu or enquire with our team.
+        </p>
+        <div class="btn-group">
+          <a href="{% url 'restaurant:menu' %}" class="btn btn--outline btn--sm">Explore Menu</a>
+          <a href="{% url 'restaurant:reservation' %}" class="btn btn--sm">Reserve a Table</a>
+        </div>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 4. Compact Interactive Menu & Cart Section -->
+<section
+  class="section"
+  id="home-menu"
+  aria-labelledby="menu-preview-heading"
+  data-menu-page
+  data-initial-category="{{ first_menu_category_slug|default:'all' }}"
+  data-order-url="{% url 'restaurant:place_order' %}"
+  data-search-url="{% url 'restaurant:menu_search' %}"
+  data-is-staff="{{ request.user.is_staff|yesno:'true,false' }}"
+>
+  <div class="container">
+    <div class="section-header-row" style="margin-bottom: 1.75rem;">
+      <div class="section-header">
+        <span class="eyebrow">{{ home.menu_preview_eyebrow }}</span>
+        <h2 id="menu-preview-heading">{{ home.menu_preview_heading }}</h2>
+        {% if home.menu_preview_subtitle %}<p style="margin-top: 0.5rem;">{{ home.menu_preview_subtitle }}</p>{% endif %}
+      </div>
+      <a href="{% url 'restaurant:menu' %}" class="text-link">Full Menu Page &rarr;</a>
+    </div>
+
+    {% if menu_preview_categories %}
+      <div class="menu-controls menu-controls--compact" aria-label="Homepage Menu Controls">
+        <div class="category-strip" role="tablist" aria-label="Select food category">
+          {% for cat in menu_preview_categories %}
+            <button
+              type="button"
+              class="cat-pill {% if forloop.first %}is-active{% endif %}"
+              role="tab"
+              aria-selected="{% if forloop.first %}true{% else %}false{% endif %}"
+              data-menu-cat="{{ cat.slug }}"
+            >
+              <span>{{ cat.name }}</span>
+              <span class="cat-pill__count">{{ cat.all_items|length }}</span>
+            </button>
+          {% endfor %}
+          <button
+            type="button"
+            class="cat-pill"
+            role="tab"
+            aria-selected="false"
+            data-menu-cat="all"
+          >
+            <span>All</span>
+            <span class="cat-pill__count">{{ total_menu_dishes }}</span>
+          </button>
+        </div>
+
+        <div class="menu-subcontrols">
+          <div class="menu-search">
+            <label for="home-menu-search" class="sr-only">Search menu dishes</label>
+            <input
+              id="home-menu-search"
+              type="search"
+              placeholder="Search dishes in real time..."
+              autocomplete="off"
+              data-menu-search
+            >
+            <button
+              type="button"
+              class="menu-search__clear"
+              aria-label="Clear search"
+              data-menu-search-clear
+              hidden
+            >&times;</button>
+          </div>
+          <div class="menu-subcontrols__right">
+            <label for="home-menu-sort" class="sr-only">Sort dishes</label>
+            <select id="home-menu-sort" class="menu-sort" data-menu-sort>
+              <option value="default">Sort: Featured</option>
+              <option value="price_asc">Price: Low to High</option>
+              <option value="price_desc">Price: High to Low</option>
+              <option value="rating_desc">Top Rated</option>
+            </select>
+            <span class="menu-live-indicator" data-menu-live-indicator>
+              <span class="live-dot" aria-hidden="true"></span>
+              Live
+            </span>
+          </div>
+        </div>
+        <p class="menu-search-status" data-menu-status aria-live="polite"></p>
+      </div>
+
+      <div class="menu-workspace">
+        <div class="menu-catalog">
+          {% for cat in menu_preview_categories %}
+            <section
+              class="menu-category-block menu-category-block--compact"
+              data-category-block="{{ cat.slug }}"
+              aria-labelledby="home-cat-{{ cat.slug }}"
+            >
+              <header class="menu-category-header menu-category-header--compact">
+                <h3 id="home-cat-{{ cat.slug }}">{{ cat.name }}</h3>
+                {% if cat.description %}<p>{{ cat.description }}</p>{% endif %}
+              </header>
+
+              <div class="menu-dish-grid">
+                {% for item in cat.all_items %}
+                  <article
+                    class="menu-dish-card menu-dish-card--compact {% if not item.is_available %}menu-dish-card--unavailable{% endif %}"
+                    data-menu-item
+                    data-item-id="{{ item.pk }}"
+                    data-item-name="{{ item.name }}"
+                    data-item-price="{{ item.price|default:'' }}"
+                    data-item-category="{{ cat.name }}"
+                    data-search-text="{{ item.name|lower }} {{ item.description|lower }} {{ cat.name|lower }}"
+                    data-veg="{{ item.is_vegetarian|yesno:'true,false' }}"
+                    data-signature="{{ item.is_signature|yesno:'true,false' }}"
+                    data-available="{{ item.is_available|yesno:'true,false' }}"
+                  >
+                    {% if item.image %}
+                      <div class="menu-dish-card__media">
+                        <img
+                          src="{{ item.image.url }}"
+                          alt="{{ item.image_alt|default:item.name }}"
+                          loading="lazy"
+                          decoding="async"
+                          width="76"
+                          height="76"
+                        >
+                      </div>
+                    {% endif %}
+
+                    <div class="menu-dish-card__body">
+                      <div class="menu-dish-card__top">
+                        <h4 class="menu-dish-card__name">{{ item.name }}</h4>
+                        {% if item.rating %}
+                          <span class="dish-rating" aria-label="Rated {{ item.rating }} out of 5">
+                            <span class="dish-rating__star" aria-hidden="true">&#9733;</span>
+                            <span class="dish-rating__score">{{ item.rating }}</span>
+                          </span>
+                        {% endif %}
+                      </div>
+
+                      {% if item.description %}
+                        <p class="menu-dish-card__desc">{{ item.description|truncatewords:14 }}</p>
+                      {% endif %}
+
+                      <div class="menu-dish-card__footer">
+                        <div class="dish-price-npr">
+                          {% if item.nepali_price %}
+                            <span class="dish-price-npr__amount">{{ item.nepali_price }}</span>
+                          {% else %}
+                            <span class="dish-price-npr__code">Seasonal</span>
+                          {% endif %}
+                        </div>
+
+                        <div class="dish-order-action" data-dish-action="{{ item.pk }}">
+                          {% if item.can_order %}
+                            <button
+                              type="button"
+                              class="btn btn--outline btn--xs dish-add-btn"
+                              data-add-to-order="{{ item.pk }}"
+                              aria-label="Add {{ item.name }} to cart"
+                            >+ Add</button>
+                            <div class="qty-stepper" data-dish-stepper="{{ item.pk }}" hidden>
+                              <button type="button" class="qty-stepper__btn" data-qty-dec="{{ item.pk }}" aria-label="Decrease quantity">&minus;</button>
+                              <span class="qty-stepper__val" data-qty-val="{{ item.pk }}">0</span>
+                              <button type="button" class="qty-stepper__btn" data-qty-inc="{{ item.pk }}" aria-label="Increase quantity">+</button>
+                            </div>
+                          {% else %}
+                            <span class="dish-order-disabled">Unavailable</span>
+                          {% endif %}
+                        </div>
+                      </div>
+                    </div>
+                  </article>
+                {% endfor %}
+              </div>
+            </section>
+          {% endfor %}
+
+          <div class="editorial-notice" data-menu-empty hidden>
+            <h3>No Matching Dishes</h3>
+            <p>No dishes match your search phrase.</p>
+            <div class="btn-group">
+              <button type="button" class="btn btn--outline btn--sm" data-menu-reset>Show All Dishes</button>
+            </div>
+          </div>
+        </div>
+
+        {% include "partials/cart_card.html" %}
+      </div>
+    {% else %}
+      <div class="pillars-grid">
+        <div class="pillar-card">
+          <span class="pillar-card__num">01</span>
+          <h3>Family Kitchen</h3>
+          <p>Freshly prepared meals designed for unhurried family lunches and warm evening dinners.</p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-card__num">02</span>
+          <h3>Cafe Counter</h3>
+          <p>Carefully brewed espresso, teas, and comforting cafe pours throughout the day.</p>
+        </div>
+        <div class="pillar-card">
+          <span class="pillar-card__num">03</span>
+          <h3>Crafted Cocktails</h3>
+          <p>Balanced classics and house cocktails mixed to order in a composed lounge atmosphere.</p>
+        </div>
+      </div>
+      <div style="text-align: center; margin-top: 2.75rem;">
+        <a href="{% url 'restaurant:menu' %}" class="btn btn--outline">Open Live Menu</a>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 5. About the Restaurant -->
+<section class="section section--stone" aria-labelledby="about-preview-heading">
+  <div class="container split split--reverse">
+    <div>
+      <span class="eyebrow">{{ home.about_eyebrow }}</span>
+      <h2 id="about-preview-heading">{{ home.about_heading }}</h2>
+      <hr class="rule">
+      <p>{{ home.about_body }}</p>
+      <div style="margin-top: 1.75rem;">
+        <a href="{% url 'restaurant:about' %}" class="btn btn--outline btn--sm">Discover Golden Bite</a>
+      </div>
+    </div>
+    {% if home.about_image %}
+    <div class="split__media">
+      <div class="media-frame media-frame--landscape">
+        <img src="{{ home.about_image.url }}" alt="{{ home.about_image_alt }}" loading="lazy" decoding="async">
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 6. Food & Interior Gallery -->
+<section class="section" aria-labelledby="gallery-preview-heading">
+  <div class="container">
+    <div class="section-header-row">
+      <div class="section-header">
+        <span class="eyebrow">{{ home.gallery_eyebrow }}</span>
+        <h2 id="gallery-preview-heading">{{ home.gallery_heading }}</h2>
+        {% if home.gallery_subtitle %}<p>{{ home.gallery_subtitle }}</p>{% endif %}
+      </div>
+      <a href="{% url 'restaurant:gallery' %}" class="text-link">Full Photo Gallery &rarr;</a>
+    </div>
+
+    {% if gallery_preview %}
+      <div class="gallery-grid">
+        {% for photo in gallery_preview %}
+          <figure class="gallery-item">
+            <button
+              type="button"
+              class="gallery-item__btn"
+              data-lightbox-trigger
+              data-src="{{ photo.image.url }}"
+              data-alt="{{ photo.alt_text }}"
+              data-title="{{ photo.title }}"
+              data-caption="{{ photo.caption }}"
+              aria-label="Open photograph: {{ photo.title }}"
+            >
+              <div class="gallery-item__media">
+                <img src="{{ photo.image.url }}" alt="{{ photo.alt_text }}" loading="lazy" decoding="async">
+              </div>
+              <figcaption class="gallery-item__caption">
+                <span class="gallery-item__cat">{{ photo.category.name }}</span>
+                <span class="gallery-item__title">{{ photo.title }}</span>
+              </figcaption>
+            </button>
+          </figure>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="editorial-notice">
+        <h3>Photography Gallery</h3>
+        <p>Photographs of our dining room, kitchen, cafe, and cocktails are published directly via our gallery CMS.</p>
+      </div>
+    {% endif %}
+  </div>
+</section>
+
+<!-- 7. Restaurant Introduction Video -->
+<section class="section section--paper" aria-labelledby="intro-video-heading">
+  <div class="container">
+    <div class="section-header-row">
+      <div class="section-header">
+        <span class="eyebrow">{{ home.video_eyebrow }}</span>
+        <h2 id="intro-video-heading">{{ home.video_heading }}</h2>
+        {% if home.video_description %}<p>{{ home.video_description }}</p>{% endif %}
+      </div>
+      <a href="{% url 'restaurant:videos' %}" class="text-link">Video Gallery &rarr;</a>
+    </div>
+
+    <div class="video-stage" data-video-stage>
+      {% if home.intro_video_file %}
+        <video controls preload="metadata" {% if home.video_poster_image %}poster="{{ home.video_poster_image.url }}"{% endif %}>
+          <source src="{{ home.intro_video_file.url }}" type="video/mp4">
+          Your browser does not support HTML5 video playback.
+        </video>
+      {% elif home.resolved_video_embed_url %}
+        {% if home.video_poster_image %}
+          <img src="{{ home.video_poster_image.url }}" alt="{{ home.video_poster_alt }}" loading="lazy" decoding="async">
+        {% endif %}
+        <div class="video-stage__overlay">
+          <button
+            type="button"
+            class="play-btn"
+            aria-label="Play {{ home.video_heading }}"
+            data-video-embed-btn
+            data-embed-url="{{ home.resolved_video_embed_url }}"
+            data-video-title="{{ home.video_heading }}"
+          >&#9654;</button>
+          <span>Watch Film</span>
+        </div>
+      {% elif featured_video and featured_video.video_file %}
+        <video controls preload="metadata" {% if featured_video.thumbnail %}poster="{{ featured_video.thumbnail.url }}"{% endif %}>
+          <source src="{{ featured_video.video_file.url }}" type="video/mp4">
+        </video>
+      {% elif featured_video and featured_video.resolved_embed_url %}
+        {% if featured_video.thumbnail %}
+          <img src="{{ featured_video.thumbnail.url }}" alt="{{ featured_video.thumbnail_alt }}" loading="lazy" decoding="async">
+        {% elif home.video_poster_image %}
+          <img src="{{ home.video_poster_image.url }}" alt="{{ home.video_poster_alt }}" loading="lazy" decoding="async">
+        {% endif %}
+        <div class="video-stage__overlay">
+          <button
+            type="button"
+            class="play-btn"
+            aria-label="Play {{ featured_video.title }}"
+            data-video-embed-btn
+            data-embed-url="{{ featured_video.resolved_embed_url }}"
+            data-video-title="{{ featured_video.title }}"
+          >&#9654;</button>
+          <span>{{ featured_video.title }}</span>
+        </div>
+      {% else %}
+        {% if home.video_poster_image %}
+          <img src="{{ home.video_poster_image.url }}" alt="{{ home.video_poster_alt }}" loading="lazy" decoding="async">
+        {% endif %}
+        <div class="video-stage__overlay">
+          <span class="eyebrow eyebrow--light">Introduction Film</span>
+          <p style="max-width: 460px; color: var(--ink-on-dark); margin: 0;">
+            Our restaurant introduction video is managed through the Golden Bite Video Gallery.
+          </p>
+          <a href="{% url 'restaurant:videos' %}" class="btn btn--ghost-light btn--sm">Visit Video Gallery</a>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+</section>
+
+<!-- Optional Dynamic Promotions (rendered only when active in CMS) -->
+{% if promotions %}
+<section class="section" aria-labelledby="promotions-heading">
+  <div class="container">
+    <div class="section-header">
+      <span class="eyebrow">Announcements</span>
+      <h2 id="promotions-heading">Seasonal Notes &amp; Gatherings</h2>
+    </div>
+    <div class="promo-grid">
+      {% for promo in promotions %}
+        <article class="promo-card">
+          {% if promo.eyebrow %}<span class="eyebrow">{{ promo.eyebrow }}</span>{% endif %}
+          <h3 style="margin-bottom: 0.75rem;">{{ promo.title }}</h3>
+          <p>{{ promo.description }}</p>
+          {% if promo.cta_url and promo.cta_text %}
+            <div style="margin-top: auto; padding-top: 1.25rem;">
+              <a href="{{ promo.cta_url }}" class="text-link">{{ promo.cta_text }} &rarr;</a>
+            </div>
+          {% endif %}
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- Optional Verified Guest Testimonials (rendered only when verified & active in CMS) -->
+{% if testimonials %}
+<section class="section section--stone" aria-labelledby="testimonials-heading">
+  <div class="container">
+    <div class="section-header section-header--center">
+      <span class="eyebrow">Guest Reflections</span>
+      <h2 id="testimonials-heading">Words from Our Table</h2>
+    </div>
+    <div class="testimonial-grid">
+      {% for item in testimonials %}
+        <article class="testimonial-card">
+          <blockquote>&ldquo;{{ item.quote }}&rdquo;</blockquote>
+          <div class="testimonial-card__author">
+            <strong>{{ item.guest_name }}</strong>
+            {% if item.guest_context %}<span>{{ item.guest_context }}</span>{% endif %}
+          </div>
+        </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<!-- 8. Reservation CTA -->
+<section class="section cta-band" aria-labelledby="reservation-cta-heading">
+  {% if home.reservation_cta_image %}
+  <div class="cta-band__bg" aria-hidden="true">
+    <img src="{{ home.reservation_cta_image.url }}" alt="" loading="lazy" decoding="async">
+  </div>
+  {% endif %}
+  <div class="container cta-band__inner">
+    <span class="eyebrow eyebrow--light">{{ home.reservation_cta_eyebrow }}</span>
+    <h2 id="reservation-cta-heading">{{ home.reservation_cta_heading }}</h2>
+    <p>{{ home.reservation_cta_body }}</p>
+    <div class="btn-group">
+      <a href="{% url 'restaurant:reservation' %}" class="btn btn--ivory">Book a Table</a>
+      <a href="{% url 'restaurant:contact' %}" class="btn btn--ghost-light">Send an Enquiry</a>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Contact & Location -->
+<section class="section" aria-labelledby="location-heading">
+  <div class="container location-grid">
+    <div>
+      <span class="eyebrow">{{ home.location_eyebrow }}</span>
+      <h2 id="location-heading">{{ home.location_heading }}</h2>
+      {% if home.location_body %}<p style="margin-top: 1rem;">{{ home.location_body }}</p>{% endif %}
+
+      <div class="info-list">
+        <div class="info-block">
+          <span class="info-block__label">Address</span>
+          <div class="info-block__value">{{ site_info.full_address }}</div>
+        </div>
+
+        {% if site_info.phone or site_info.email %}
+        <div class="info-block">
+          <span class="info-block__label">Contact</span>
+          <div class="info-block__value">
+            {% if site_info.phone %}
+              <div><a href="{{ site_info.clean_phone_href }}">{{ site_info.phone }}</a></div>
+            {% endif %}
+            {% if site_info.email %}
+              <div><a href="mailto:{{ site_info.email }}">{{ site_info.email }}</a></div>
+            {% endif %}
+          </div>
+        </div>
+        {% endif %}
+
+        {% if opening_hours %}
+        <div class="info-block">
+          <span class="info-block__label">Opening Hours</span>
+          <table class="hours-table">
+            <tbody>
+              {% for hour in opening_hours %}
+                <tr>
+                  <th scope="row">{{ hour.get_day_of_week_display }}</th>
+                  <td>{{ hour.formatted_hours }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% endif %}
+
+        <div class="btn-group" style="margin-top: 0.5rem;">
+          <a href="{{ site_info.resolved_directions_url }}" target="_blank" rel="noopener noreferrer" class="btn btn--outline btn--sm">
+            Get Directions
+          </a>
+          <a href="{% url 'restaurant:contact' %}" class="text-link">Contact Us &rarr;</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="map-frame">
+      <iframe
+        src="{{ site_info.resolved_map_embed_url }}"
+        title="Map location for {{ site_info.name }}, {{ site_info.short_location }}"
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        allowfullscreen
+      ></iframe>
+    </div>
+  </div>
+</section>
+{% endblock %}

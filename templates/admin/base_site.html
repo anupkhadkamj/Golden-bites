@@ -1,0 +1,27 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'css/admin-theme.css' %}?v=2">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}">Golden Bite &mdash; Easy Manager</a>
+  </div>
+{% endblock %}
+
+{% block nav-global %}
+  {% if user.is_authenticated and user.is_staff %}
+  <div class="gb-top-shortcuts" role="navigation" aria-label="Quick manager shortcuts">
+    <a href="{% url 'admin:index' %}">Dashboard</a>
+    <a href="{% url 'admin:restaurant_menuitem_changelist' %}">Menu Dishes</a>
+    <a href="{% url 'admin:restaurant_foodorder_changelist' %}">Food Orders</a>
+    <a href="{% url 'admin:restaurant_reservation_changelist' %}">Table Bookings</a>
+    <a href="{% url 'admin:restaurant_billingrecord_changelist' %}">Bills &amp; PAN</a>
+    <a href="/billing/" target="_blank" rel="noopener">Scan PDF Bill &nearr;</a>
+    <a href="/" target="_blank" rel="noopener" class="gb-top-shortcuts__site">Open Website &nearr;</a>
+  </div>
+  {% endif %}
+{% endblock %}
