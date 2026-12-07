@@ -1,5 +1,5 @@
 /* Golden Bite Progressive Web App Service Worker */
-const CACHE_NAME = "goldenbite-static-v8";
+const CACHE_NAME = "goldenbite-static-v9";
 const OFFLINE_URL = "/offline/";
 
 const PRECACHE_ASSETS = [

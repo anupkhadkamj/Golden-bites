@@ -2,11 +2,14 @@
   <div class="container">
     <div class="footer-grid">
       <div class="footer-brand">
-        {% if site_info.logo_dark %}
-          <img src="{{ site_info.logo_dark.url }}" alt="{{ site_info.name }}" class="brand__logo" style="margin-bottom: 1rem;">
-        {% else %}
+        <div class="footer-brand__lockup">
+          {% if site_info.logo_dark %}
+            <img src="{{ site_info.logo_dark.url }}" alt="{{ site_info.name }} logo" class="footer-brand__logo" width="52" height="52">
+          {% elif site_info.logo %}
+            <img src="{{ site_info.logo.url }}" alt="{{ site_info.name }} logo" class="footer-brand__logo" width="52" height="52">
+          {% endif %}
           <div class="footer-brand__name">{{ site_info.short_name|default:"Golden Bite" }}</div>
-        {% endif %}
+        </div>
         <p>{{ site_info.footer_note }}</p>
         <button type="button" class="btn btn--ghost-light btn--sm pwa-install-btn" data-pwa-install>
           Install App

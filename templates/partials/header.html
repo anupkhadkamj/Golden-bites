@@ -3,13 +3,12 @@
   <div class="container header-inner">
     <a href="{% url 'restaurant:home' %}" class="brand" aria-label="{{ site_info.name }} — Home">
       {% if site_info.logo %}
-        <img src="{{ site_info.logo.url }}" alt="{{ site_info.name }}" class="brand__logo" width="140" height="38">
-      {% else %}
-        <span class="brand__wordmark">
-          <span class="brand__name">{{ site_info.short_name|default:"Golden Bite" }}</span>
-          <span class="brand__sub">{{ site_info.tagline|default:"Family Restaurant · Cafe & Cocktails" }}</span>
-        </span>
+        <img src="{{ site_info.logo.url }}" alt="{{ site_info.name }} logo" class="brand__logo" width="46" height="46">
       {% endif %}
+      <span class="brand__wordmark">
+        <span class="brand__name">{{ site_info.short_name|default:"Golden Bite" }}</span>
+        <span class="brand__sub">{{ site_info.tagline|default:"Family Restaurant · Cafe & Cocktails" }}</span>
+      </span>
     </a>
 
     <nav class="nav-desktop" aria-label="Primary Navigation">
