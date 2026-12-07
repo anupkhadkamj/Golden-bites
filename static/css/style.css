@@ -698,13 +698,27 @@ p:last-child {
 }
 
 /* ==========================================================================
-   Clean Professional TikTok Reels Strip (Above Footer)
+   TikTok Reels Strip (Above Footer — Tasteful Warm Glassmorphism)
    ========================================================================== */
 .tiktok-section {
-  background-color: var(--bg-paper);
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 14% 22%, rgba(168, 138, 92, 0.24), transparent 46%),
+    radial-gradient(circle at 86% 78%, rgba(122, 112, 101, 0.22), transparent 50%),
+    linear-gradient(135deg, #efe9df 0%, #f6f2eb 50%, #e7dfd2 100%);
   color: var(--ink-primary);
   border-top: 1px solid var(--border-hairline);
-  border-bottom: 1px solid var(--border-hairline);
+}
+
+.tiktok-glass-shell {
+  padding: clamp(1.5rem, 3.2vw, 2.5rem);
+  border-radius: 16px;
+  background: rgba(251, 249, 246, 0.58);
+  backdrop-filter: blur(18px) saturate(130%);
+  -webkit-backdrop-filter: blur(18px) saturate(130%);
+  border: 1px solid rgba(255, 255, 255, 0.78);
+  box-shadow: 0 18px 46px rgba(30, 28, 26, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.85);
 }
 
 .tiktok-section__header {
@@ -713,7 +727,7 @@ p:last-child {
   align-items: flex-end;
   justify-content: space-between;
   gap: 1.25rem;
-  margin-bottom: 1.85rem;
+  margin-bottom: 1.75rem;
 }
 
 .tiktok-section__title {
@@ -732,11 +746,14 @@ p:last-child {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  border: 1px solid var(--border-strong);
-  background-color: var(--bg-ivory);
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow: 0 6px 16px rgba(30, 28, 26, 0.07);
   color: var(--ink-primary);
   flex-shrink: 0;
 }
@@ -752,14 +769,16 @@ p:last-child {
   display: block;
   aspect-ratio: 9 / 15.5;
   overflow: hidden;
-  border-radius: 4px;
+  border-radius: 12px;
   background-color: var(--bg-charcoal);
-  border: 1px solid var(--border-strong);
+  border: 1.5px solid rgba(255, 255, 255, 0.65);
+  box-shadow: 0 10px 26px rgba(30, 28, 26, 0.14);
 }
 
 .tiktok-reel-card.is-playing,
 .tiktok-reel-card:hover {
-  border-color: var(--ink-primary);
+  border-color: var(--accent-brass);
+  box-shadow: 0 14px 32px rgba(30, 28, 26, 0.22);
 }
 
 .tiktok-reel-media {
@@ -776,19 +795,23 @@ p:last-child {
 
 .tiktok-reel-progress {
   position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
+  top: 8px;
+  left: 8px;
+  right: 8px;
   z-index: 4;
   height: 3px;
-  background: rgba(255, 255, 255, 0.25);
+  border-radius: 99px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.3);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
 }
 
 .tiktok-reel-progress__bar {
   display: block;
   height: 100%;
   width: 0;
-  background: var(--accent-brass);
+  background: #ffffff;
 }
 
 .tiktok-reel-card.is-playing .tiktok-reel-progress__bar {
@@ -806,13 +829,16 @@ p:last-child {
 
 .tiktok-pin-badge {
   position: absolute;
-  top: 12px;
+  top: 18px;
   left: 10px;
   z-index: 3;
-  padding: 0.16rem 0.48rem;
-  border-radius: 2px;
-  background-color: var(--bg-charcoal);
-  color: var(--ink-on-dark);
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(30, 28, 26, 0.55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  color: #ffffff;
   font-size: 0.65rem;
   font-weight: 500;
   letter-spacing: 0.08em;
@@ -824,9 +850,12 @@ p:last-child {
   left: 10px;
   bottom: 10px;
   z-index: 3;
-  padding: 0.16rem 0.45rem;
-  border-radius: 2px;
-  background: rgba(20, 19, 18, 0.72);
+  padding: 0.2rem 0.5rem;
+  border-radius: 999px;
+  background: rgba(20, 19, 18, 0.48);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, 0.26);
   color: #ffffff;
   font-size: 0.74rem;
   font-weight: 500;
@@ -838,11 +867,13 @@ p:last-child {
   bottom: 14px;
   transform: translateX(-50%);
   z-index: 4;
-  padding: 0.36rem 0.75rem;
-  border-radius: 2px;
-  background: var(--bg-charcoal);
-  border: 1px solid rgba(244, 240, 232, 0.45);
-  color: var(--ink-on-dark);
+  padding: 0.42rem 0.85rem;
+  border-radius: 999px;
+  background: rgba(24, 22, 20, 0.55);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
   font-size: 0.68rem;
   font-weight: 500;
   letter-spacing: 0.08em;
