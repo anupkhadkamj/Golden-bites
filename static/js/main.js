@@ -1028,66 +1028,119 @@
     });
   }
 
-  // 6b. TikTok Reels Auto-Play Strip (Below Hero)
+  // 6b. TikTok Reels Sequential Alternating Auto-Play (One Ends -> Next Starts) + View More
   var tiktokStrip = document.querySelector("[data-tiktok-strip]");
   if (tiktokStrip) {
-    var reelCards = Array.prototype.slice.call(tiktokStrip.querySelectorAll("[data-reel-card]"));
-    if (reelCards.length) {
+    var allReelCards = Array.prototype.slice.call(tiktokStrip.querySelectorAll("[data-reel-card]"));
+    var moreBtn = tiktokStrip.querySelector("[data-tiktok-more]");
+    var extraCards = Array.prototype.slice.call(tiktokStrip.querySelectorAll("[data-reel-extra]"));
+
+    if (allReelCards.length) {
       var activeReelIdx = 0;
       var reelTimer = null;
       var reelPaused = false;
-      var REEL_DURATION = 4600;
+      var REEL_DURATION = 5000;
 
-      var activateReel = function (index) {
-        activeReelIdx = (index + reelCards.length) % reelCards.length;
-        reelCards.forEach(function (card, idx) {
-          var isCurrent = idx === activeReelIdx;
-          card.classList.remove("is-playing");
-          // Trigger reflow so progress bar restarts cleanly
-          if (isCurrent) {
-            void card.offsetWidth;
-            card.classList.add("is-playing");
-          }
-          var vid = card.querySelector("[data-reel-video]");
-          if (vid) {
-            if (isCurrent) {
-              vid.currentTime = 0;
-              vid.play().catch(function () {});
-            } else {
-              vid.pause();
-            }
-          }
-        });
+      var getVisibleReels = function () {
+        return allReelCards.filter(function (c) { return !c.hidden; });
       };
 
-      var startReelAutoplay = function () {
-        clearInterval(reelTimer);
-        reelTimer = setInterval(function () {
+      var playNextReel = function () {
+        var visible = getVisibleReels();
+        if (!visible.length) return;
+        activateReel((activeReelIdx + 1) % visible.length);
+      };
+
+      var scheduleNext = function (currentCard) {
+        clearTimeout(reelTimer);
+        var vid = currentCard ? currentCard.querySelector("[data-reel-video]") : null;
+        // For native uploaded MP4/WebM videos, advance the exact moment 'ended' fires
+        if (vid && vid.readyState >= 1) {
+          return;
+        }
+        reelTimer = setTimeout(function () {
           if (!reelPaused && !document.hidden) {
-            activateReel(activeReelIdx + 1);
+            playNextReel();
           }
         }, REEL_DURATION);
       };
 
-      reelCards.forEach(function (card, idx) {
+      var activateReel = function (index) {
+        var visible = getVisibleReels();
+        if (!visible.length) return;
+        activeReelIdx = (index + visible.length) % visible.length;
+
+        allReelCards.forEach(function (card) {
+          card.classList.remove("is-playing");
+          var pill = card.querySelector("[data-reel-state]");
+          if (pill) pill.textContent = "Up Next";
+          var v = card.querySelector("[data-reel-video]");
+          if (v) {
+            v.pause();
+            v.currentTime = 0;
+          }
+        });
+
+        var current = visible[activeReelIdx];
+        if (!current) return;
+        // Force reflow so the 5s progress bar starts cleanly from 0%
+        void current.offsetWidth;
+        current.classList.add("is-playing");
+        var curPill = current.querySelector("[data-reel-state]");
+        if (curPill) curPill.textContent = "Playing";
+
+        var curVid = current.querySelector("[data-reel-video]");
+        if (curVid) {
+          curVid.loop = false;
+          curVid.currentTime = 0;
+          curVid.play().catch(function () {
+            scheduleNext(null);
+          });
+        } else {
+          scheduleNext(current);
+        }
+      };
+
+      allReelCards.forEach(function (card) {
+        var vid = card.querySelector("[data-reel-video]");
+        if (vid) {
+          vid.addEventListener("ended", function () {
+            if (!reelPaused) playNextReel();
+          });
+        }
         card.addEventListener("mouseenter", function () {
           reelPaused = true;
-          activateReel(idx);
+          clearTimeout(reelTimer);
+          var visible = getVisibleReels();
+          var idx = visible.indexOf(card);
+          if (idx !== -1 && idx !== activeReelIdx) {
+            activateReel(idx);
+          }
         });
         card.addEventListener("mouseleave", function () {
           reelPaused = false;
-        });
-        card.addEventListener("focus", function () {
-          reelPaused = true;
-          activateReel(idx);
-        });
-        card.addEventListener("blur", function () {
-          reelPaused = false;
+          var visible = getVisibleReels();
+          scheduleNext(visible[activeReelIdx]);
         });
       });
 
+      if (moreBtn && extraCards.length) {
+        var extraCount = moreBtn.getAttribute("data-extra-count") || String(extraCards.length);
+        moreBtn.addEventListener("click", function () {
+          var expanded = moreBtn.getAttribute("aria-expanded") === "true";
+          var nextExpanded = !expanded;
+          extraCards.forEach(function (c) { c.hidden = !nextExpanded; });
+          moreBtn.setAttribute("aria-expanded", nextExpanded ? "true" : "false");
+          moreBtn.textContent = nextExpanded
+            ? "Show Fewer Videos"
+            : "View More Videos (+" + extraCount + ")";
+          if (!nextExpanded && activeReelIdx >= 3) {
+            activateReel(0);
+          }
+        });
+      }
+
       activateReel(0);
-      startReelAutoplay();
     }
   }
 
