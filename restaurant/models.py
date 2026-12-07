@@ -124,6 +124,12 @@ class RestaurantInfo(SingletonModel):
         blank=True,
         help_text="Direct verified Google Maps Place / Directions link.",
     )
+    location_video_url = models.URLField(
+        max_length=500,
+        blank=True,
+        default="https://www.tiktok.com/@golden.bite95/video/7624497683402607893",
+        help_text="Optional TikTok / YouTube / Vimeo walkthrough video showing how to reach Golden Bite (displayed beside the Google Map on Contact Us).",
+    )
 
     # Dining metadata
     cuisine_types = models.CharField(
@@ -248,6 +254,10 @@ class RestaurantInfo(SingletonModel):
             f"{self.name}, {self.full_address or 'Mahendranagar, Kanchanpur, Nepal'}"
         )
         return f"https://www.google.com/maps/search/?api=1&query={query}"
+
+    @property
+    def resolved_location_video_embed_url(self) -> str:
+        return parse_video_embed_url(self.location_video_url)
 
     @property
     def clean_phone_href(self) -> str:

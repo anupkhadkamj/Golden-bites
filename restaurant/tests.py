@@ -275,6 +275,12 @@ class DynamicCMSAndWebPTests(TestCase):
             parse_video_embed_url("https://vimeo.com/123456789"),
             "https://player.vimeo.com/video/123456789?dnt=1",
         )
+        self.assertEqual(
+            parse_video_embed_url(
+                "https://www.tiktok.com/@golden.bite95/video/7624497683402607893?is_from_webapp=1"
+            ),
+            "https://www.tiktok.com/embed/v2/7624497683402607893",
+        )
         self.assertEqual(parse_video_embed_url("javascript:alert(1)"), "")
 
         embed = extract_google_maps_embed_src(

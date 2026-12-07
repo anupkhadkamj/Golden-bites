@@ -123,6 +123,13 @@ def parse_video_embed_url(raw_url: str) -> str:
             return f"https://player.vimeo.com/video/{match.group(1)}?dnt=1"
         return ""
 
+    # TikTok
+    if host in {"tiktok.com", "m.tiktok.com"}:
+        match = re.search(r"/video/(\d{10,25})", parsed.path)
+        if match:
+            return f"https://www.tiktok.com/embed/v2/{match.group(1)}"
+        return ""
+
     return ""
 
 

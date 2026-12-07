@@ -115,6 +115,7 @@ class RestaurantInfoAdmin(SingletonAdmin):
                     ("latitude", "longitude"),
                     "google_maps_embed_url",
                     "google_maps_directions_url",
+                    "location_video_url",
                 ),
             },
         ),

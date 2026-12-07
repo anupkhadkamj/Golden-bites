@@ -1719,6 +1719,70 @@ p:last-child {
   filter: grayscale(18%) contrast(96%);
 }
 
+/* Contact Page — Left Google Map + Right Location Video */
+.contact-map-video-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(300px, 370px);
+  gap: 1.75rem;
+  align-items: stretch;
+}
+
+.contact-media-card {
+  display: flex;
+  flex-direction: column;
+  background-color: var(--bg-paper);
+  border: 1px solid var(--border-hairline);
+  padding: 1.25rem;
+}
+
+.contact-media-card__head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+
+.contact-media-card__head h3 {
+  font-size: 1.22rem;
+  margin: 0;
+}
+
+.contact-map-frame {
+  flex: 1;
+  min-height: 540px;
+}
+
+.contact-map-frame iframe {
+  min-height: 540px;
+}
+
+.location-video-frame {
+  width: 100%;
+  min-height: 540px;
+  background-color: var(--bg-charcoal);
+  border: 1px solid var(--border-hairline);
+  overflow: hidden;
+}
+
+.location-video-frame iframe {
+  width: 100%;
+  height: 580px;
+  border: 0;
+  display: block;
+}
+
+@media (max-width: 960px) {
+  .contact-map-video-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-map-frame,
+  .contact-map-frame iframe {
+    min-height: 380px;
+  }
+}
+
 /* ==========================================================================
    Forms (Reservation & Contact)
    ========================================================================== */

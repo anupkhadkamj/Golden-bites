@@ -149,16 +149,59 @@
 </section>
 {% endif %}
 
-<section class="section" aria-label="Restaurant Map">
+<section class="section" aria-labelledby="find-us-media-heading">
   <div class="container">
-    <div class="map-frame" style="min-height: 400px;">
-      <iframe
-        src="{{ site_info.resolved_map_embed_url }}"
-        title="Map location for {{ site_info.name }}, {{ site_info.short_location }}"
-        loading="lazy"
-        referrerpolicy="no-referrer-when-downgrade"
-        allowfullscreen
-      ></iframe>
+    <div class="section-header" style="margin-bottom: 1.75rem;">
+      <span class="eyebrow">Directions &amp; Walkthrough</span>
+      <h2 id="find-us-media-heading">Find Golden Bite in {{ site_info.short_location }}</h2>
+    </div>
+
+    <div class="contact-map-video-grid">
+      <!-- Left Side: Google Map -->
+      <div class="contact-media-card">
+        <div class="contact-media-card__head">
+          <div>
+            <span class="eyebrow" style="margin-bottom: 0.15rem;">Google Maps</span>
+            <h3>Map &amp; Directions</h3>
+          </div>
+          <a href="{{ site_info.resolved_directions_url }}" target="_blank" rel="noopener noreferrer" class="text-link">
+            Open Map &nearr;
+          </a>
+        </div>
+        <div class="map-frame contact-map-frame">
+          <iframe
+            src="{{ site_info.resolved_map_embed_url }}"
+            title="Map location for {{ site_info.name }}, {{ site_info.short_location }}"
+            loading="lazy"
+            referrerpolicy="no-referrer-when-downgrade"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+
+      <!-- Right Side: TikTok Location Video -->
+      {% if site_info.resolved_location_video_embed_url %}
+      <div class="contact-media-card">
+        <div class="contact-media-card__head">
+          <div>
+            <span class="eyebrow" style="margin-bottom: 0.15rem;">@golden.bite95 &middot; TikTok</span>
+            <h3>Location Video Guide</h3>
+          </div>
+          <a href="{{ site_info.location_video_url }}" target="_blank" rel="noopener noreferrer" class="text-link">
+            Open TikTok &nearr;
+          </a>
+        </div>
+        <div class="location-video-frame">
+          <iframe
+            src="{{ site_info.resolved_location_video_embed_url }}"
+            title="Location video guide to {{ site_info.name }}, {{ site_info.short_location }}"
+            loading="lazy"
+            allow="encrypted-media; fullscreen"
+            allowfullscreen
+          ></iframe>
+        </div>
+      </div>
+      {% endif %}
     </div>
   </div>
 </section>
