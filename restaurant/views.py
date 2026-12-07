@@ -35,6 +35,7 @@ from .models import (
     RestaurantInfo,
     SocialLink,
     Testimonial,
+    TikTokReel,
     VideoItem,
 )
 from .pdf_generator import generate_billing_pdf_bytes
@@ -188,8 +189,20 @@ def home(request: HttpRequest) -> HttpResponse:
         Testimonial.objects.filter(is_active=True, is_verified=True)[:3]
     )
 
+    tiktok_reels = list(
+        TikTokReel.objects.filter(is_active=True).order_by("display_order", "-created_at")[:6]
+    )
+    tiktok_profile_link = SocialLink.objects.filter(platform="tiktok", is_active=True).first()
+    tiktok_profile_url = (
+        tiktok_profile_link.url
+        if tiktok_profile_link
+        else "https://www.tiktok.com/@golden.bite95?is_from_webapp=1&sender_device=pc"
+    )
+
     context = {
         "home": home_content,
+        "tiktok_reels": tiktok_reels,
+        "tiktok_profile_url": tiktok_profile_url,
         "featured_items": featured_items,
         "menu_preview_categories": menu_preview_categories,
         "total_menu_dishes": total_menu_dishes,

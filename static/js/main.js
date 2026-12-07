@@ -1028,6 +1028,69 @@
     });
   }
 
+  // 6b. TikTok Reels Auto-Play Strip (Below Hero)
+  var tiktokStrip = document.querySelector("[data-tiktok-strip]");
+  if (tiktokStrip) {
+    var reelCards = Array.prototype.slice.call(tiktokStrip.querySelectorAll("[data-reel-card]"));
+    if (reelCards.length) {
+      var activeReelIdx = 0;
+      var reelTimer = null;
+      var reelPaused = false;
+      var REEL_DURATION = 4600;
+
+      var activateReel = function (index) {
+        activeReelIdx = (index + reelCards.length) % reelCards.length;
+        reelCards.forEach(function (card, idx) {
+          var isCurrent = idx === activeReelIdx;
+          card.classList.remove("is-playing");
+          // Trigger reflow so progress bar restarts cleanly
+          if (isCurrent) {
+            void card.offsetWidth;
+            card.classList.add("is-playing");
+          }
+          var vid = card.querySelector("[data-reel-video]");
+          if (vid) {
+            if (isCurrent) {
+              vid.currentTime = 0;
+              vid.play().catch(function () {});
+            } else {
+              vid.pause();
+            }
+          }
+        });
+      };
+
+      var startReelAutoplay = function () {
+        clearInterval(reelTimer);
+        reelTimer = setInterval(function () {
+          if (!reelPaused && !document.hidden) {
+            activateReel(activeReelIdx + 1);
+          }
+        }, REEL_DURATION);
+      };
+
+      reelCards.forEach(function (card, idx) {
+        card.addEventListener("mouseenter", function () {
+          reelPaused = true;
+          activateReel(idx);
+        });
+        card.addEventListener("mouseleave", function () {
+          reelPaused = false;
+        });
+        card.addEventListener("focus", function () {
+          reelPaused = true;
+          activateReel(idx);
+        });
+        card.addEventListener("blur", function () {
+          reelPaused = false;
+        });
+      });
+
+      activateReel(0);
+      startReelAutoplay();
+    }
+  }
+
   // 7. Privacy-Conscious Cookie Notice
   var cookieBanner = document.querySelector("[data-cookie-banner]");
   var cookieAccept = document.querySelector("[data-cookie-accept]");

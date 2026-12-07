@@ -872,6 +872,53 @@ class VideoItem(models.Model):
         return bool(self.video_file or self.resolved_embed_url)
 
 
+class TikTokReel(models.Model):
+    """Vertical 9:16 TikTok-style reels displayed below the Homepage Hero."""
+
+    title = models.CharField(max_length=120)
+    tiktok_url = models.URLField(
+        max_length=400,
+        default="https://www.tiktok.com/@golden.bite95?is_from_webapp=1&sender_device=pc",
+        help_text="TikTok reel or profile URL opened when a guest clicks this card.",
+    )
+    video_file = models.FileField(
+        upload_to="reels/videos/",
+        blank=True,
+        validators=[validate_video_file],
+        help_text="Optional MP4/WebM vertical clip for muted autoplay directly on the homepage.",
+    )
+    poster_image = models.ImageField(
+        upload_to="reels/posters/",
+        blank=True,
+        help_text="Vertical 9:16 cover image (auto-converted to WebP).",
+    )
+    views_label = models.CharField(
+        max_length=24,
+        blank=True,
+        help_text="Optional view count label (e.g. 33.6K, 8,755).",
+    )
+    is_pinned = models.BooleanField(default=False)
+    show_overlay_badges = models.BooleanField(
+        default=True,
+        help_text="Show Pinned & view-count badges over the card (turn off if cover image already contains them).",
+    )
+    display_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["display_order", "-created_at"]
+        verbose_name = "TikTok Reel"
+        verbose_name_plural = "TikTok Reels"
+
+    def __str__(self) -> str:
+        return self.title
+
+    def save(self, *args, **kwargs):
+        optimize_image_to_webp(self.poster_image, max_width=720, quality=84)
+        super().save(*args, **kwargs)
+
+
 class Promotion(models.Model):
     """Seasonal notices, specials, and dining announcements managed in Django Admin."""
 

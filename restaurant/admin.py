@@ -24,6 +24,7 @@ from .models import (
     RestaurantInfo,
     SocialLink,
     Testimonial,
+    TikTokReel,
     VideoItem,
 )
 
@@ -406,6 +407,32 @@ class VideoItemAdmin(admin.ModelAdmin):
         if obj.resolved_embed_url:
             return "YouTube / Vimeo Embed"
         return "Unconfigured"
+
+
+@admin.register(TikTokReel)
+class TikTokReelAdmin(admin.ModelAdmin):
+    list_display = (
+        "thumb",
+        "title",
+        "views_label",
+        "is_pinned",
+        "show_overlay_badges",
+        "has_video",
+        "display_order",
+        "is_active",
+    )
+    list_display_links = ("thumb", "title")
+    list_editable = ("views_label", "is_pinned", "show_overlay_badges", "display_order", "is_active")
+    list_filter = ("is_pinned", "is_active")
+    search_fields = ("title", "tiktok_url")
+
+    @admin.display(description="Cover")
+    def thumb(self, obj):
+        return image_thumb(obj.poster_image, 52)
+
+    @admin.display(boolean=True, description="MP4 Video")
+    def has_video(self, obj):
+        return bool(obj.video_file)
 
 
 @admin.register(Promotion)
