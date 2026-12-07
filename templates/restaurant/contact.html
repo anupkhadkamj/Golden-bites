@@ -123,9 +123,35 @@
   </div>
 </section>
 
-<section class="section section--paper" aria-label="Restaurant Map">
+{% if faqs %}
+<section class="section section--paper" id="faq" aria-labelledby="contact-faq-heading">
+  <div class="container--narrow">
+    <div class="section-header" style="margin-bottom: 2rem;">
+      <span class="eyebrow">Common Questions</span>
+      <h2 id="contact-faq-heading">Frequently Asked Questions</h2>
+      <p>Quick answers about table bookings, online menu orders, directions, and celebrations at {{ site_info.short_name }}.</p>
+    </div>
+
+    <div class="faq-list">
+      {% for faq in faqs %}
+        <details class="faq-item" {% if forloop.first %}open{% endif %}>
+          <summary class="faq-item__q">
+            <span>{{ faq.question }}</span>
+            <span class="faq-item__icon" aria-hidden="true"></span>
+          </summary>
+          <div class="faq-item__a">
+            <p>{{ faq.answer }}</p>
+          </div>
+        </details>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section class="section" aria-label="Restaurant Map">
   <div class="container">
-    <div class="map-frame" style="min-height: 420px;">
+    <div class="map-frame" style="min-height: 400px;">
       <iframe
         src="{{ site_info.resolved_map_embed_url }}"
         title="Map location for {{ site_info.name }}, {{ site_info.short_location }}"

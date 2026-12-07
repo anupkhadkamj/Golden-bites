@@ -16,6 +16,7 @@ from django.utils import timezone
 
 from restaurant.models import (
     AboutPageContent,
+    FAQItem,
     GalleryCategory,
     GalleryImage,
     HomePageContent,
@@ -173,6 +174,45 @@ class Command(BaseCommand):
                     "display_order": order,
                     "is_active": True,
                 },
+            )
+
+        # Seed helpful, accurate Contact page FAQs (editable anytime in Django Admin)
+        default_faqs = [
+            (
+                1,
+                "How can I reserve a table at Golden Bite?",
+                "You can book a table directly through our Reservation page by choosing your preferred date, time, party size, and seating preference. You will receive a personal booking reference immediately and our host desk will confirm your table.",
+            ),
+            (
+                2,
+                "Can I place a food order online for dine-in, takeaway, or delivery?",
+                "Yes. Visit our Food Menu page, select dishes by category or real-time search, add them to your Cart, choose Dine-In, Takeaway, or Local Delivery in Mahendranagar, and submit your order directly to our kitchen.",
+            ),
+            (
+                3,
+                "Where is Golden Bite located in Mahendranagar?",
+                "Golden Bite Family Restaurant, Cafe & Cocktails is located in Mahendranagar, Kanchanpur, Nepal. Use the interactive map and 'Open in Google Maps' button on this page for live turn-by-turn directions.",
+            ),
+            (
+                4,
+                "Do you offer vegetarian options and accommodate dietary requests?",
+                "Yes, our menu includes clearly tagged Vegetarian and Vegan dishes. You can filter by 'Veg' on the Menu page or note any food allergies or spice preferences in your reservation or order notes.",
+            ),
+            (
+                5,
+                "Can we host family celebrations, birthdays, or private gatherings?",
+                "Yes, we welcome family gatherings, birthdays, and small celebrations. Please send us your preferred date and approximate guest count using the Contact form above so our team can arrange suitable seating.",
+            ),
+            (
+                6,
+                "Are official PAN / VAT bills available?",
+                "Yes. Please let our staff know at the table or include your PAN details when ordering or enquiring if you need a printed or PDF PAN/VAT bill for your meal or event.",
+            ),
+        ]
+        for order, question, answer in default_faqs:
+            FAQItem.objects.get_or_create(
+                question=question,
+                defaults={"answer": answer, "display_order": order, "is_active": True},
             )
 
         # Ensure baseline gallery categories exist

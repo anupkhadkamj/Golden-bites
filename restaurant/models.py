@@ -919,6 +919,23 @@ class TikTokReel(models.Model):
         super().save(*args, **kwargs)
 
 
+class FAQItem(models.Model):
+    """Frequently Asked Questions displayed on the Contact page and managed in Admin."""
+
+    question = models.CharField(max_length=220)
+    answer = models.TextField()
+    display_order = models.PositiveIntegerField(default=0)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["display_order", "id"]
+        verbose_name = "FAQ"
+        verbose_name_plural = "FAQs (Contact Page)"
+
+    def __str__(self) -> str:
+        return self.question
+
+
 class Promotion(models.Model):
     """Seasonal notices, specials, and dining announcements managed in Django Admin."""
 

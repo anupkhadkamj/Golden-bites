@@ -21,6 +21,7 @@ from .models import (
     BillingLineItem,
     BillingRecord,
     ContactEnquiry,
+    FAQItem,
     FoodOrder,
     FoodOrderItem,
     GalleryCategory,
@@ -168,6 +169,15 @@ class FormsAndSpamProtectionTests(TestCase):
         self.assertContains(resp, "Family Celebration Enquiry")
 
     def test_contact_rejects_honeypot_spam(self):
+        FAQItem.objects.create(
+            question="Can we book a family table?",
+            answer="Yes, use our Reservation page.",
+            display_order=1,
+        )
+        contact_page = self.client.get(reverse("restaurant:contact"))
+        self.assertContains(contact_page, "Frequently Asked Questions")
+        self.assertContains(contact_page, "Can we book a family table?")
+
         payload = {
             "full_name": "Bot User",
             "email": "bot@example.com",

@@ -22,6 +22,7 @@ from .models import (
     AboutPageContent,
     BillingLineItem,
     BillingRecord,
+    FAQItem,
     FoodOrder,
     FoodOrderItem,
     GalleryCategory,
@@ -919,11 +920,14 @@ def contact(request: HttpRequest) -> HttpResponse:
     else:
         form = ContactEnquiryForm()
 
+    faqs = list(FAQItem.objects.filter(is_active=True).order_by("display_order", "id"))
+
     context = {
         "form": form,
+        "faqs": faqs,
         "rate_limit_error": rate_limit_error,
         "meta_title": f"Contact & Location | {info.name}",
-        "meta_description": f"Contact {info.name} in {info.short_location}. View verified location directions, opening hours, and send an enquiry.",
+        "meta_description": f"Contact {info.name} in {info.short_location}. View verified location directions, opening hours, FAQs, and send an enquiry.",
     }
     return render(request, "restaurant/contact.html", context)
 

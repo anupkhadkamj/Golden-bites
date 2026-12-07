@@ -10,6 +10,7 @@ from .models import (
     BillingLineItem,
     BillingRecord,
     ContactEnquiry,
+    FAQItem,
     FoodOrder,
     FoodOrderItem,
     GalleryCategory,
@@ -433,6 +434,14 @@ class TikTokReelAdmin(admin.ModelAdmin):
     @admin.display(boolean=True, description="MP4 Video")
     def has_video(self, obj):
         return bool(obj.video_file)
+
+
+@admin.register(FAQItem)
+class FAQItemAdmin(admin.ModelAdmin):
+    list_display = ("question", "display_order", "is_active")
+    list_editable = ("display_order", "is_active")
+    list_filter = ("is_active",)
+    search_fields = ("question", "answer")
 
 
 @admin.register(Promotion)
