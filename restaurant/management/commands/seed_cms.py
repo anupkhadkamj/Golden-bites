@@ -21,6 +21,7 @@ from restaurant.models import (
     HomePageContent,
     LegalPage,
     RestaurantInfo,
+    SocialLink,
 )
 
 
@@ -155,6 +156,22 @@ class Command(BaseCommand):
                     "subtitle": subtitle,
                     "content": body,
                     "last_updated": timezone.localdate(),
+                },
+            )
+
+        # Ensure verified official social media links exist
+        verified_socials = [
+            ("facebook", "Facebook", "https://www.facebook.com/profile.php?id=61586695733510", 1),
+            ("tiktok", "TikTok", "https://www.tiktok.com/@golden.bite95", 2),
+        ]
+        for platform, label, url, order in verified_socials:
+            SocialLink.objects.update_or_create(
+                platform=platform,
+                defaults={
+                    "label": label,
+                    "url": url,
+                    "display_order": order,
+                    "is_active": True,
                 },
             )
 

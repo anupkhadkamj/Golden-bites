@@ -1831,6 +1831,40 @@ p:last-child {
   color: #ffffff;
 }
 
+.footer-social-list {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+.footer-social-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.48rem 0.85rem;
+  border: 1px solid rgba(244, 240, 232, 0.24);
+  border-radius: var(--radius-sm);
+  color: var(--ink-on-dark);
+  font-size: 0.82rem;
+  font-weight: 500;
+}
+
+.footer-social-link:hover {
+  border-color: var(--accent-brass);
+  background-color: var(--accent-brass);
+  color: #ffffff;
+}
+
+.footer-social-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
 .footer-bottom {
   display: flex;
   flex-wrap: wrap;
