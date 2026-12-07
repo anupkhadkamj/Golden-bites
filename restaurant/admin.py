@@ -730,7 +730,7 @@ class BillingRecordAdmin(admin.ModelAdmin):
     @admin.display(description="PDF")
     def pdf_download_link(self, obj):
         return format_html(
-            '<a href="/billing/{}/pdf/" target="_blank" rel="noopener">Download PDF</a>',
+            '<a href="/admin/billing/{}/pdf/" target="_blank" rel="noopener">Download PDF</a>',
             obj.pk,
         )
 

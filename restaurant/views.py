@@ -573,8 +573,10 @@ def quick_update_menu_item(request: HttpRequest, pk: int) -> JsonResponse:
 
 
 @never_cache
-def billing(request: HttpRequest) -> HttpResponse:
-    """Dedicated Nepal PAN/VAT Billing page with PDF scanning & auto-fill."""
+def admin_billing(request: HttpRequest) -> HttpResponse:
+    """Staff-only Nepal PAN/VAT Billing & Real-Time PDF Workspace inside Django Admin."""
+    from django.contrib import admin as django_admin
+
     info = RestaurantInfo.load()
     saved_bill = None
 
@@ -584,7 +586,6 @@ def billing(request: HttpRequest) -> HttpResponse:
             with transaction.atomic():
                 bill = form.save(commit=False)
 
-                # Parse dynamic line items from POST arrays if provided
                 descs = request.POST.getlist("item_description[]")
                 qtys = request.POST.getlist("item_quantity[]")
                 rates = request.POST.getlist("item_rate[]")
@@ -629,7 +630,6 @@ def billing(request: HttpRequest) -> HttpResponse:
                     )
 
                 saved_bill = bill
-                # Reset clean form after successful save
                 initial_vat = info.default_vat_rate if info.vat_registered else Decimal("0.00")
                 form = BillingRecordForm(
                     initial={
@@ -646,21 +646,19 @@ def billing(request: HttpRequest) -> HttpResponse:
             }
         )
 
-    recent_bills = []
-    if request.user.is_authenticated and request.user.is_staff:
-        recent_bills = list(
-            BillingRecord.objects.prefetch_related("line_items").order_by("-created_at")[:12]
-        )
+    recent_bills = list(
+        BillingRecord.objects.prefetch_related("line_items").order_by("-created_at")[:15]
+    )
 
     context = {
+        **django_admin.site.each_context(request),
+        "title": "Billing, PAN Card & PDF Invoice Scanner",
+        "site_info": info,
         "form": form,
         "saved_bill": saved_bill,
         "recent_bills": recent_bills,
-        "meta_title": f"Billing & PDF Invoice Scanner | {info.name}",
-        "meta_description": f"Scan PDF bills, auto-fill Nepal PAN/VAT details, and manage restaurant invoices at {info.name}.",
-        "noindex": True,
     }
-    return render(request, "restaurant/billing.html", context)
+    return render(request, "admin/restaurant/billing_workspace.html", context)
 
 
 @never_cache

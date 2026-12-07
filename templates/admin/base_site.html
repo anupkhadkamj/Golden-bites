@@ -3,7 +3,7 @@
 
 {% block extrastyle %}
   {{ block.super }}
-  <link rel="stylesheet" href="{% static 'css/admin-theme.css' %}?v=2">
+  <link rel="stylesheet" href="{% static 'css/admin-theme.css' %}?v=3">
 {% endblock %}
 
 {% block branding %}
@@ -19,8 +19,8 @@
     <a href="{% url 'admin:restaurant_menuitem_changelist' %}">Menu Dishes</a>
     <a href="{% url 'admin:restaurant_foodorder_changelist' %}">Food Orders</a>
     <a href="{% url 'admin:restaurant_reservation_changelist' %}">Table Bookings</a>
-    <a href="{% url 'admin:restaurant_billingrecord_changelist' %}">Bills &amp; PAN</a>
-    <a href="/billing/" target="_blank" rel="noopener">Scan PDF Bill &nearr;</a>
+    <a href="{% url 'admin_billing' %}">Billing &amp; PDF Scanner</a>
+    <a href="{% url 'admin:restaurant_billingrecord_changelist' %}">Saved Bills</a>
     <a href="/" target="_blank" rel="noopener" class="gb-top-shortcuts__site">Open Website &nearr;</a>
   </div>
   {% endif %}

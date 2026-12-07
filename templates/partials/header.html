@@ -18,7 +18,6 @@
         <li><a href="{% url 'restaurant:menu' %}" class="nav-link" {% if url_name == 'menu' %}aria-current="page"{% endif %}>Menu</a></li>
         <li><a href="{% url 'restaurant:gallery' %}" class="nav-link" {% if url_name == 'gallery' %}aria-current="page"{% endif %}>Gallery</a></li>
         <li><a href="{% url 'restaurant:videos' %}" class="nav-link" {% if url_name == 'videos' %}aria-current="page"{% endif %}>Videos</a></li>
-        <li><a href="{% url 'restaurant:billing' %}" class="nav-link" {% if url_name == 'billing' %}aria-current="page"{% endif %}>Billing</a></li>
         <li><a href="{% url 'restaurant:contact' %}" class="nav-link" {% if url_name == 'contact' %}aria-current="page"{% endif %}>Contact</a></li>
       </ul>
       <div class="header-actions">
@@ -61,7 +60,6 @@
       <li><a href="{% url 'restaurant:menu' %}">Food Menu</a></li>
       <li><a href="{% url 'restaurant:gallery' %}">Gallery</a></li>
       <li><a href="{% url 'restaurant:videos' %}">Video Gallery</a></li>
-      <li><a href="{% url 'restaurant:billing' %}">Billing &amp; PAN</a></li>
       <li><a href="{% url 'restaurant:reservation' %}">Reservation</a></li>
       <li><a href="{% url 'restaurant:contact' %}">Contact Us</a></li>
     </ul>

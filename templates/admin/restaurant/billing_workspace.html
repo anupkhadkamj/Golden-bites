@@ -1,0 +1,311 @@
+{% extends "admin/base_site.html" %}
+{% load static %}
+
+{% block bodyclass %}{{ block.super }} gb-billing-admin-page{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs no-print">
+  <a href="{% url 'admin:index' %}">Dashboard</a>
+  &rsaquo; Billing, PAN Card &amp; PDF Scanner
+</div>
+{% endblock %}
+
+{% block content %}
+<div
+  id="content-main"
+  class="gb-dash"
+  data-billing-page
+  data-scan-url="{% url 'admin_scan_billing_pdf' %}"
+  data-download-pdf-url="{% url 'admin_download_live_billing_pdf' %}"
+>
+  <section class="gb-dash-hero no-print" style="margin-bottom: 18px;">
+    <div>
+      <span class="gb-dash-eyebrow">Admin Only &middot; Nepal PAN / VAT Desk</span>
+      <h1>Billing, PAN Card &amp; Real-Time PDF Invoice</h1>
+      <p>Scan a PDF invoice to auto-fill PAN &amp; VAT (13%), watch the live invoice update on the right as you type, then Save, Download PDF, or Print.</p>
+    </div>
+    <div class="gb-dash-hero__actions">
+      <a href="{% url 'admin:restaurant_billingrecord_changelist' %}" class="gb-btn gb-btn--outline">All Saved Bills</a>
+      <a href="{% url 'admin:restaurant_restaurantinfo_changelist' %}" class="gb-btn gb-btn--ghost">Set Our PAN Card</a>
+    </div>
+  </section>
+
+  {% if saved_bill %}
+    <div class="gb-bill-success no-print" role="status">
+      <div>
+        <strong>Bill Saved: {{ saved_bill.invoice_number|default:saved_bill.bill_code }} &mdash; {{ saved_bill.party_name }}</strong>
+        <span>
+          Ref: {{ saved_bill.bill_code }}
+          {% if saved_bill.party_pan %} &middot; PAN: {{ saved_bill.party_pan }}{% endif %}
+          &middot; Total: {{ saved_bill.nepali_grand_total }}
+          ({{ saved_bill.get_payment_status_display }})
+        </span>
+      </div>
+      <div class="gb-dash-hero__actions">
+        <a href="{% url 'admin_download_saved_billing_pdf' saved_bill.pk %}" class="gb-btn gb-btn--primary">Download Saved PDF</a>
+        <a href="{% url 'admin:restaurant_billingrecord_change' saved_bill.pk %}" class="gb-btn gb-btn--outline">Edit Record</a>
+        <button type="button" class="gb-btn gb-btn--ghost" onclick="window.print()">Print PDF</button>
+      </div>
+    </div>
+  {% endif %}
+
+  <div class="gb-billing-grid">
+    <!-- Left Column: PDF Scanner + Editable Form -->
+    <div class="no-print">
+      <div class="gb-pdf-box">
+        <span class="gb-dash-eyebrow">Step 1 &middot; Auto-Fill from PDF</span>
+        <h2>Scan PDF Bill or Supplier Invoice</h2>
+        <p>Upload any PDF bill to extract Nepal PAN card number, invoice number, date, customer/vendor details, line items, VAT (13%), and totals.</p>
+        <div class="gb-pdf-controls">
+          <input type="file" id="billing-pdf-input" accept="application/pdf,.pdf" data-pdf-input>
+          <button type="button" class="gb-btn gb-btn--primary" data-pdf-scan-btn>Scan PDF &amp; Fill</button>
+        </div>
+        <p class="gb-pdf-status" data-pdf-status aria-live="polite"></p>
+      </div>
+
+      <div class="gb-bill-form-card">
+        <form method="post" enctype="multipart/form-data" data-billing-form novalidate>
+          {% csrf_token %}
+          {{ form.extracted_text }}
+
+          {% if form.non_field_errors %}
+            <div class="gb-bill-error" role="alert">
+              {% for err in form.non_field_errors %}{{ err }}{% endfor %}
+            </div>
+          {% endif %}
+
+          <h3 class="gb-bill-sec-title">Invoice &amp; PAN Details</h3>
+          <div class="gb-bill-fields">
+            <div class="gb-field">
+              <label for="{{ form.bill_type.id_for_label }}">{{ form.bill_type.label }}</label>
+              {{ form.bill_type }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.invoice_number.id_for_label }}">{{ form.invoice_number.label }}</label>
+              {{ form.invoice_number }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.bill_date.id_for_label }}">{{ form.bill_date.label }} *</label>
+              {{ form.bill_date }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.party_pan.id_for_label }}">{{ form.party_pan.label }}</label>
+              {{ form.party_pan }}
+              {% for err in form.party_pan.errors %}<span class="gb-field-err">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="gb-field gb-field--full">
+              <label for="{{ form.party_name.id_for_label }}">{{ form.party_name.label }} *</label>
+              {{ form.party_name }}
+              {% for err in form.party_name.errors %}<span class="gb-field-err">{{ err }}</span>{% endfor %}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.party_phone.id_for_label }}">{{ form.party_phone.label }}</label>
+              {{ form.party_phone }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.party_address.id_for_label }}">{{ form.party_address.label }}</label>
+              {{ form.party_address }}
+            </div>
+          </div>
+
+          <div class="gb-bill-sec-row">
+            <h3 class="gb-bill-sec-title" style="margin:0; border:0; padding:0;">Bill Particulars / Items</h3>
+            <button type="button" class="gb-btn gb-btn--outline" style="padding:5px 10px; font-size:12px;" data-add-bill-row>+ Add Row</button>
+          </div>
+
+          <div class="gb-table-wrap">
+            <table class="gb-bill-table">
+              <thead>
+                <tr>
+                  <th>Description / Dish</th>
+                  <th style="width:68px;">Qty</th>
+                  <th style="width:98px;">Rate (रु.)</th>
+                  <th style="width:98px;">Amount</th>
+                  <th style="width:30px;"></th>
+                </tr>
+              </thead>
+              <tbody data-bill-rows>
+                <tr data-bill-row>
+                  <td><input type="text" name="item_description[]" placeholder="Item or dish name"></td>
+                  <td><input type="number" name="item_quantity[]" value="1" min="0.01" step="0.01" data-row-qty></td>
+                  <td><input type="number" name="item_rate[]" value="0" min="0" step="0.01" data-row-rate></td>
+                  <td><input type="text" value="0.00" readonly tabindex="-1" data-row-amount></td>
+                  <td><button type="button" class="gb-rm-row" data-remove-bill-row aria-label="Remove row">&times;</button></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="gb-bill-sec-title">Totals &amp; Payment (Nepali Rupees)</h3>
+          <div class="gb-bill-fields">
+            <div class="gb-field">
+              <label for="{{ form.subtotal.id_for_label }}">{{ form.subtotal.label }}</label>
+              {{ form.subtotal }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.discount_amount.id_for_label }}">{{ form.discount_amount.label }}</label>
+              {{ form.discount_amount }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.vat_percent.id_for_label }}">{{ form.vat_percent.label }}</label>
+              {{ form.vat_percent }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.vat_amount.id_for_label }}">{{ form.vat_amount.label }}</label>
+              {{ form.vat_amount }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.grand_total.id_for_label }}">{{ form.grand_total.label }}</label>
+              {{ form.grand_total }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.payment_method.id_for_label }}">{{ form.payment_method.label }}</label>
+              {{ form.payment_method }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.payment_status.id_for_label }}">{{ form.payment_status.label }}</label>
+              {{ form.payment_status }}
+            </div>
+            <div class="gb-field">
+              <label for="{{ form.source_pdf.id_for_label }}">{{ form.source_pdf.label }}</label>
+              {{ form.source_pdf }}
+            </div>
+            <div class="gb-field gb-field--full">
+              <label for="{{ form.notes.id_for_label }}">{{ form.notes.label }}</label>
+              {{ form.notes }}
+            </div>
+          </div>
+
+          <div class="gb-dash-hero__actions" style="margin-top: 16px;">
+            <button type="submit" class="gb-btn gb-btn--primary">Save Bill Record</button>
+            <button type="button" class="gb-btn gb-btn--outline" data-apply-nepal-vat>Apply 13% VAT</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Right Column: Real-Time Live Bill Preview + Download / Print PDF -->
+    <aside class="gb-live-bill-panel" id="live-bill-preview" aria-label="Real-time bill preview">
+      <div class="gb-live-bill-toolbar no-print">
+        <span class="gb-dash-eyebrow" style="margin:0;">Real-Time Live Preview</span>
+        <div class="gb-dash-hero__actions" style="gap: 6px;">
+          <button type="button" class="gb-btn gb-btn--primary" style="padding:6px 12px; font-size:12px;" data-download-pdf-btn>Download PDF</button>
+          <button type="button" class="gb-btn gb-btn--outline" style="padding:6px 12px; font-size:12px;" onclick="window.print()">Print PDF</button>
+        </div>
+      </div>
+
+      <div class="gb-live-sheet">
+        <header class="gb-live-sheet__head">
+          <div>
+            <h2>{{ site_info.name }}</h2>
+            <p>{{ site_info.full_address }}</p>
+            {% if site_info.phone %}<p>Tel: {{ site_info.phone }}</p>{% endif %}
+            <p>
+              <strong>PAN:</strong> {{ site_info.pan_number|default:"Set in Restaurant Info" }}
+              {% if site_info.vat_number %} &middot; <strong>VAT:</strong> {{ site_info.vat_number }}{% endif %}
+            </p>
+          </div>
+          <div class="gb-live-sheet__badge">
+            <strong>TAX / PAN BILL</strong>
+            <span data-prev-bill-type>Customer Sale Bill</span>
+          </div>
+        </header>
+
+        <div class="gb-live-meta">
+          <div>
+            <span class="gb-live-meta__label">Party / Customer</span>
+            <strong data-prev-party-name>Walk-in Guest</strong>
+            <div data-prev-party-pan></div>
+            <div data-prev-party-contact></div>
+          </div>
+          <div class="gb-live-meta__right">
+            <div><span>Invoice No:</span> <strong data-prev-invoice>DRAFT</strong></div>
+            <div><span>Date:</span> <strong data-prev-date>&mdash;</strong></div>
+            <div><span>Payment:</span> <strong data-prev-payment>Cash (Paid)</strong></div>
+          </div>
+        </div>
+
+        <table class="gb-live-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Particulars</th>
+              <th>Qty</th>
+              <th>Rate</th>
+              <th>Amount</th>
+            </tr>
+          </thead>
+          <tbody data-prev-items>
+            <tr>
+              <td>1</td>
+              <td>General Dining / Billing</td>
+              <td>1</td>
+              <td>0.00</td>
+              <td>0.00</td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="gb-live-totals">
+          <div><span>Subtotal</span><span data-prev-subtotal>रु. 0.00</span></div>
+          <div><span>Discount</span><span data-prev-discount>- रु. 0.00</span></div>
+          <div><span data-prev-vat-label>VAT (0%)</span><span data-prev-vat>रु. 0.00</span></div>
+          <div class="gb-live-totals__grand">
+            <strong>Grand Total</strong>
+            <strong data-prev-grand>रु. 0.00</strong>
+          </div>
+        </div>
+
+        <p class="gb-live-notes" data-prev-notes hidden></p>
+
+        <footer class="gb-live-sheet__foot">
+          <span>{{ site_info.billing_footer_note }}</span>
+          <div class="gb-live-sigs">
+            <span>Authorized Signature</span>
+            <span>Receiver Signature</span>
+          </div>
+        </footer>
+      </div>
+    </aside>
+  </div>
+
+  {% if recent_bills %}
+    <section class="gb-bill-form-card no-print" style="margin-top: 22px;">
+      <div class="gb-bill-sec-row" style="margin-top:0;">
+        <h2 style="margin:0; font-family:Georgia, serif; font-size:18px; background:none; padding:0; color:#1e1c1a;">Recent Saved Bills</h2>
+        <a href="{% url 'admin:restaurant_billingrecord_changelist' %}" class="gb-btn gb-btn--ghost" style="padding:5px 10px; font-size:12px;">Open Full List &rarr;</a>
+      </div>
+      <div class="gb-table-wrap">
+        <table class="gb-bill-table">
+          <thead>
+            <tr>
+              <th>Invoice / Code</th>
+              <th>Date</th>
+              <th>Party Name</th>
+              <th>PAN Card</th>
+              <th>Total (रु.)</th>
+              <th>Status</th>
+              <th>PDF</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for b in recent_bills %}
+              <tr>
+                <td><a href="{% url 'admin:restaurant_billingrecord_change' b.pk %}">{{ b.invoice_number|default:b.bill_code }}</a></td>
+                <td>{{ b.bill_date|date:"Y-m-d" }}</td>
+                <td>{{ b.party_name }}</td>
+                <td>{{ b.party_pan|default:"&mdash;" }}</td>
+                <td><strong>{{ b.nepali_grand_total }}</strong></td>
+                <td>{{ b.get_payment_status_display }}</td>
+                <td><a href="{% url 'admin_download_saved_billing_pdf' b.pk %}" target="_blank" rel="noopener">Download PDF</a></td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </section>
+  {% endif %}
+</div>
+<script src="{% static 'js/main.js' %}?v=14" defer></script>
+{% endblock %}

@@ -18,7 +18,7 @@
     </div>
     <div class="gb-dash-hero__actions">
       <a href="/" target="_blank" rel="noopener" class="gb-btn gb-btn--primary">View Live Website &nearr;</a>
-      <a href="/billing/" target="_blank" rel="noopener" class="gb-btn gb-btn--outline">Open PDF Billing &nearr;</a>
+      <a href="{% url 'admin_billing' %}" class="gb-btn gb-btn--outline">Open Billing &amp; PDF Scanner</a>
     </div>
   </section>
 
@@ -74,7 +74,7 @@
       <h2>Billing, PAN Card &amp; PDFs</h2>
       <p>Upload a PDF invoice to auto-fill PAN &amp; VAT (13%), download A4 PDF bills, or enter Golden Bite&rsquo;s PAN card number.</p>
       <div class="gb-card__btns">
-        <a href="{% url 'admin:restaurant_billingrecord_add' %}" class="gb-btn gb-btn--primary">+ Scan / Add Bill</a>
+        <a href="{% url 'admin_billing' %}" class="gb-btn gb-btn--primary">Open PDF Billing Desk</a>
         <a href="{% url 'admin:restaurant_billingrecord_changelist' %}" class="gb-btn gb-btn--outline">All Saved Bills</a>
         <a href="{% url 'admin:restaurant_restaurantinfo_changelist' %}" class="gb-btn gb-btn--ghost">Set Our PAN Card</a>
       </div>

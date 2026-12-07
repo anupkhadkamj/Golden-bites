@@ -552,15 +552,29 @@ def _make_sample_invoice_pdf_bytes() -> bytes:
 
 
 class BillingAndPDFScannerTests(TestCase):
-    """Verify Billing page, PDF invoice scanning & auto-fill, and Nepal PAN/VAT storage."""
+    """Verify Billing is removed from public site and works strictly inside Django Admin."""
+
+    def setUp(self):
+        User = get_user_model()
+        self.staff = User.objects.create_superuser("billadmin", "bill@example.com", "Str0ngPass!2026")
+
+    def test_public_billing_removed_and_admin_billing_requires_staff(self):
+        # Public /billing/ is removed (404)
+        pub_resp = self.client.get("/billing/")
+        self.assertEqual(pub_resp.status_code, 404)
+
+        # Admin billing requires login (302 redirect to /admin/login/)
+        unauth = self.client.get(reverse("admin_billing"))
+        self.assertEqual(unauth.status_code, 302)
 
     def test_billing_page_loads_and_saves_bill_with_pan_and_vat(self):
-        get_resp = self.client.get(reverse("restaurant:billing"))
+        self.client.force_login(self.staff)
+        get_resp = self.client.get(reverse("admin_billing"))
         self.assertEqual(get_resp.status_code, 200)
         self.assertContains(get_resp, "Scan PDF")
 
         post_resp = self.client.post(
-            reverse("restaurant:billing"),
+            reverse("admin_billing"),
             data={
                 "bill_type": "sale",
                 "invoice_number": "INV-2083-101",
@@ -592,10 +606,11 @@ class BillingAndPDFScannerTests(TestCase):
         self.assertEqual(bill.line_items.count(), 2)
 
     def test_scan_billing_pdf_extracts_pan_invoice_items_and_totals(self):
+        self.client.force_login(self.staff)
         pdf_bytes = _make_sample_invoice_pdf_bytes()
         upload = SimpleUploadedFile("invoice.pdf", pdf_bytes, content_type="application/pdf")
         resp = self.client.post(
-            reverse("restaurant:scan_billing_pdf"),
+            reverse("admin_scan_billing_pdf"),
             data={"pdf_file": upload},
         )
         self.assertEqual(resp.status_code, 200)
@@ -614,14 +629,16 @@ class BillingAndPDFScannerTests(TestCase):
         self.assertGreaterEqual(len(data["line_items"]), 2)
 
     def test_scan_billing_pdf_rejects_non_pdf_file(self):
+        self.client.force_login(self.staff)
         fake = SimpleUploadedFile("notapdf.pdf", b"hello world", content_type="application/pdf")
-        resp = self.client.post(reverse("restaurant:scan_billing_pdf"), data={"pdf_file": fake})
+        resp = self.client.post(reverse("admin_scan_billing_pdf"), data={"pdf_file": fake})
         self.assertEqual(resp.status_code, 400)
 
     def test_download_live_and_saved_billing_pdf(self):
+        self.client.force_login(self.staff)
         # Live PDF download directly from billing form values
         live_resp = self.client.post(
-            reverse("restaurant:download_live_billing_pdf"),
+            reverse("admin_download_live_billing_pdf"),
             data={
                 "bill_type": "sale",
                 "invoice_number": "INV-2083-777",
@@ -650,13 +667,12 @@ class BillingAndPDFScannerTests(TestCase):
             vat_amount=65,
             grand_total=565,
         )
-        unauth = self.client.get(reverse("restaurant:download_saved_billing_pdf", args=[bill.pk]))
+        self.client.logout()
+        unauth = self.client.get(reverse("admin_download_saved_billing_pdf", args=[bill.pk]))
         self.assertEqual(unauth.status_code, 302)
 
-        User = get_user_model()
-        staff = User.objects.create_superuser("billadmin", "bill@example.com", "Str0ngPass!2026")
-        self.client.force_login(staff)
-        saved_resp = self.client.get(reverse("restaurant:download_saved_billing_pdf", args=[bill.pk]))
+        self.client.force_login(self.staff)
+        saved_resp = self.client.get(reverse("admin_download_saved_billing_pdf", args=[bill.pk]))
         self.assertEqual(saved_resp.status_code, 200)
         self.assertEqual(saved_resp["Content-Type"], "application/pdf")
         self.assertTrue(saved_resp.content.startswith(b"%PDF-1.4"))

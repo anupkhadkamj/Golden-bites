@@ -30,7 +30,7 @@
         status.textContent = "Scanning PDF...";
         btn.disabled = true;
 
-        fetch("/billing/scan-pdf/", {
+        fetch("/admin/billing/scan-pdf/", {
           method: "POST",
           headers: csrf ? { "X-CSRFToken": csrf.value } : {},
           credentials: "same-origin",
